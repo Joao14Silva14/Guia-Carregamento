@@ -1,5 +1,5 @@
 /* ===================== i18n: idiomas, deteção e persistência =====================
-   Caminhos estáveis por idioma. Ligações antigas ?lang= continuam a abrir o guia.
+   A página é servida em português; ?lang=xx, a escolha guardada ou o seletor mudam o idioma no navegador.
    Os textos estão em src/i18n/{pt,es,en,fr,de}.json:
      "ui" → textos da página (chaves)
      "g"  → textos dos guias (chave = texto original em PT, com {app}, {inicio}, {fim} e <b>…</b>)
@@ -15,17 +15,13 @@ const LANG_CODES = LANGS.map(l => l.code);
 const LANG_KEY = "ge-guia-lang";
 const langInfo = c => LANGS.find(l => l.code === c) || LANGS[0];
 
-/* O caminho explícito é estável para utilizadores e motores de pesquisa. */
-function localeFromURL(pathname, search = "") {
-  const path = /^\/(es|en|fr|de)\/?$/.exec(pathname);
-  if (path) return path[1];
-  const legacy = new URLSearchParams(search).get("lang")?.toLowerCase();
-  return LANG_CODES.includes(legacy) ? legacy : "pt";
+/* Só o português é indexado: os outros idiomas mudam a página no navegador (?lang=xx opcional). */
+function langFromQuery(search = "") {
+  const q = new URLSearchParams(search).get("lang")?.toLowerCase();
+  return LANG_CODES.includes(q) ? q : null;
 }
-const langPath = code => code !== "pt" && LANG_CODES.includes(code) ? `/${code}/` : "/";
-function localizeURL(u, code) { u.pathname = langPath(code); u.searchParams.delete("lang"); return u; }
-function detectLang() {
-  try { return localeFromURL(window.location.pathname, window.location.search); } catch { return "pt"; }
+function savedLang() {
+  try { const s = window.localStorage.getItem(LANG_KEY); return LANG_CODES.includes(s) ? s : null; } catch { return null; }
 }
 function preferredLanguage() {
   try {
@@ -69,4 +65,4 @@ function trHTML(html, m) {
     return ">" + encodeEnt(lead + r + trail) + "<";
   });
 }
-export { LANGS, LANG_CODES, langInfo, detectLang, localeFromURL, langPath, localizeURL, preferredLanguage, persistLang, fill, trText, trHTML };
+export { LANGS, LANG_CODES, langInfo, langFromQuery, savedLang, preferredLanguage, persistLang, fill, trText, trHTML };

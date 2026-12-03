@@ -1,33 +1,73 @@
 import { BRANDS, GUIDES } from "./engine.js";
+import ROUTES from "./data/routes.js";
+import { BASE } from "./base.js";
 
+/* Estado do percurso. A URL só depende da marca e do modelo:
+   /como-carregar/ · /como-carregar/{marca}/ · /como-carregar/{marca}/{modelo}/.
+   O ciclo, o passo e o ecrã (horário, passos, conclusão) não criam URLs novas. */
 export const INITIAL = Object.freeze({ view: "vehicle", brand: "", family: -1, cycle: "diario", step: 0 });
 export const SECTIONS = ["vehicle", "schedule", "guide", "done"];
+export const OTHER_HASH = "#outra-marca";
 const brandsByName = new Map(BRANDS.map(b => [b.name, b]));
+const brandBySlug = new Map(BRANDS.map(b => [ROUTES[b.name].s, b]));
+
+export const brandSlug = name => ROUTES[name]?.s || "";
+export const seoBrand = name => ROUTES[name]?.n || name;
+export const seoModel = (name, family) => ROUTES[name]?.f[family]?.[1] || "";
+export const brandPath = name => BASE + brandSlug(name) + "/";
+export const modelPath = (name, family) => brandPath(name) + ROUTES[name].f[family][0] + "/";
 
 export function guideKey(brand, family) {
   const b = brandsByName.get(brand);
   return b?.families[family]?.guide || b?.guide || "generic";
 }
 
-export function fromHash(hash) {
-  const u = new URLSearchParams((hash || "").replace(/^#/, ""));
-  const cycle = u.get("ciclo") === "semanal" ? "semanal" : "diario";
-  const brand = u.get("marca");
-  if (brand === "outra") return { ...INITIAL, brand: "__other", cycle, view: "guide" };
-  const b = brandsByName.get(brand);
-  if (!b) return INITIAL;
-  const fi = b.families.findIndex(f => f.name === u.get("modelo"));
-  const family = fi < 0 && b.families.length === 1 ? 0 : fi;
-  return { ...INITIAL, brand, family, cycle, view: family >= 0 ? "guide" : "models" };
+/* Página (rota) a que corresponde um estado */
+export function pathFor(nav) {
+  if (!nav.brand || nav.brand === "__other" || nav.view === "vehicle") return BASE;
+  if (nav.family >= 0 && nav.view !== "models") return modelPath(nav.brand, nav.family);
+  return brandPath(nav.brand);
+}
+export const hashFor = nav => (nav.brand === "__other" && nav.view !== "vehicle" ? OTHER_HASH : "");
+
+/* Estado inicial de uma rota (igual no servidor e no navegador). null = página inexistente. */
+export function navFromPath(pathname) {
+  let rest = String(pathname || "/");
+  if (rest.startsWith(BASE)) rest = rest.slice(BASE.length);
+  else if (rest + "/" === BASE) rest = "";
+  else return null;
+  const parts = rest.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s).toLowerCase(); } catch (e) { return s.toLowerCase(); } });
+  if (!parts.length) return INITIAL;
+  const b = brandBySlug.get(parts[0]);
+  if (!b || parts.length > 2) return null;
+  if (parts.length === 1) return { ...INITIAL, view: "models", brand: b.name };
+  const family = ROUTES[b.name].f.findIndex(([s]) => s === parts[1]);
+  return family < 0 ? null : { ...INITIAL, view: "schedule", brand: b.name, family };
 }
 
-export function toHash(nav) {
-  if (!nav.brand) return "";
-  const u = new URLSearchParams({ marca: nav.brand === "__other" ? "outra" : nav.brand });
-  const family = brandsByName.get(nav.brand)?.families[nav.family];
-  if (family) u.set("modelo", family.name);
-  u.set("ciclo", nav.cycle);
-  return "#" + u.toString();
+/* Ligações antigas: #marca=BYD&modelo=SEAL&ciclo=semanal e #outra-marca */
+export function fromHash(hash) {
+  const h = (hash || "").replace(/^#/, "");
+  if (h === OTHER_HASH.slice(1)) return { ...INITIAL, brand: "__other", view: "schedule" };
+  const u = new URLSearchParams(h);
+  const cycle = u.get("ciclo") === "semanal" ? "semanal" : "diario";
+  const brand = u.get("marca");
+  if (brand === "outra") return { ...INITIAL, brand: "__other", cycle, view: "schedule" };
+  const b = brandsByName.get(brand);
+  if (!b) return null;
+  const fi = b.families.findIndex(f => f.name === u.get("modelo"));
+  const family = fi < 0 && b.families.length === 1 ? 0 : fi;
+  return { ...INITIAL, brand, family, cycle, view: family >= 0 ? "schedule" : "models" };
+}
+
+/* Todas as páginas publicadas (para o pré-render e o sitemap) */
+export function allRoutes() {
+  const out = [{ type: "home", path: BASE, nav: INITIAL }];
+  for (const b of BRANDS) {
+    out.push({ type: "brand", path: brandPath(b.name), nav: navFromPath(brandPath(b.name)), brand: b });
+    b.families.forEach((f, i) => out.push({ type: "model", path: modelPath(b.name, i), nav: navFromPath(modelPath(b.name, i)), brand: b, family: f, index: i }));
+  }
+  return out;
 }
 
 export function transition(nav, action) {
@@ -52,7 +92,7 @@ export function transition(nav, action) {
       return nav.brand === "__other" && action.toggle
         ? transition(nav, { type: "clear" })
         : { ...nav, view: "schedule", brand: "__other", family: -1, step: 0 };
-    case "vehicle": return { ...nav, view: nav.brand && nav.brand !== "__other" ? "models" : "vehicle" };
+    case "vehicle": return nav.brand && nav.brand !== "__other" ? { ...nav, view: "models", family: -1, step: 0 } : { ...INITIAL, cycle: nav.cycle };
     case "cycle": return nav.cycle === action.cycle ? nav : { ...nav, cycle: action.cycle };
     case "schedule": return { ...nav, view: "schedule" };
     case "guide": return { ...nav, view: "guide", step: action.restart ? 0 : nav.step };

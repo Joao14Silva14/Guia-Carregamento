@@ -235,3 +235,50 @@ UI.update({
     'seo.fallback': 'Sem JavaScript, pode consultar as respostas e os horários, mas a pesquisa por marca e modelo requer a versão interativa do guia.',
     'seo.ogAlt': 'Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico',
 })
+
+# Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
+UI.update({
+    "hero.title": "Programe o carro elétrico para carregar {vz}",
+    "hero.titleVz": "à noite",
+    "hero.sub": "À noite, nas horas de vazio do tarifário bi-horário, a eletricidade custa menos. Escolha o carro e siga os passos na app.",
+    "seo.scope": "Horários de referência para Portugal continental.",
+    "flow.scheduleTitle": "A que horas carregar o carro?",
+    "flow.scheduleSub": "Escolha a opção indicada na fatura: ciclo diário ou ciclo semanal. O guia usa as horas de vazio (as mais baratas) desse ciclo.",
+    "vz.title": "Horas para programar",
+    "vz.daily": "Igual todos os dias",
+    "vz.weekly": "Muda ao fim de semana",
+    "vz.dailyTech": "Ciclo diário",
+    "vz.weeklyTech": "Ciclo semanal",
+    "vz.cheaper": "mais barato",
+    "vz.2027.title": "Em 2027, estas horas vão mudar",
+    "flow.vehicle": "Carro",
+    "flow.backVehicle": "Carro",
+    "flow.done": "Pronto",
+    "flow.dailyHours": "Horas para carregar",
+    "flow.weeklyExampleShort": "Horas para carregar (todos os dias)",
+    "cost.lead": "Gaste apenas {v} aos 100 km, a carregar à noite.",
+    "meta.desc": "Saiba como programar o carro elétrico para carregar à noite, nas horas de vazio do tarifário bi-horário. Escolha a marca e o modelo e siga os passos na app."
+})
+
+# Páginas por marca e modelo (integração SEO SIDN, fases 1 e 2, dez. 2026)
+UI.update({
+    "crumb.label": "Caminho até esta página",
+    "crumb.home": "Início",
+    "crumb.mobility": "Mobilidade elétrica",
+    "crumb.guide": "Como carregar",
+    "seo.h1Home": "Como carregar o carro elétrico em casa?",
+    "seo.h1Brand": "Como carregar um {car} em casa?",
+    "seo.h1Model": "Como carregar o {car} em casa?",
+    "answer.model": "Para o {car} carregar só nas horas de vazio, programe o horário {where}, em {n} passos.",
+    "answer.hours": "No ciclo diário, o vazio é das {s} às {e}, todos os dias. No ciclo semanal, muda com o dia da semana: de segunda a sexta, é das {ws} às {we}.",
+    "answer.inApp": "na app {app}",
+    "answer.inBrandApp": "na app oficial da marca",
+    "steps.title": "Os {n} passos {where}",
+    "steps.withScreens": "Ver passo a passo, com imagens",
+    "models.others": "Outros modelos {brand}",
+    "brand.appTitle": "Como programar o carregamento na app {app}?",
+    "brand.carTitle": "Onde programar o carregamento de um {brand}?",
+    "brand.appText": "Na maioria dos modelos {brand}, as horas de carregamento programam-se na app {app}. Escolha o modelo acima para ver os passos certos.",
+    "brand.carText": "Escolha o modelo acima para ver onde se programa: no ecrã do carro ou na app da marca.",
+    "index.title": "Todas as marcas, de A a Z ({n})"
+})

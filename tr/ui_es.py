@@ -233,3 +233,50 @@ UI.update({
     'seo.fallback': 'Sin JavaScript, puede consultar las respuestas y los horarios, pero para buscar una marca y modelo necesita la versión interactiva de la guía.',
     'seo.ogAlt': 'Ilustración de Goldenergy de una casa junto a un símbolo de carga eléctrica',
 })
+
+# Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
+UI.update({
+    "hero.title": "Programe su coche eléctrico para cargar {vz}",
+    "hero.titleVz": "por la noche",
+    "hero.sub": "Por la noche, en las horas valle de la tarifa bihoraria, la electricidad cuesta menos. Elija el coche y siga los pasos en la app.",
+    "seo.scope": "Horarios de referencia para Portugal continental.",
+    "flow.scheduleTitle": "¿A qué hora cargar el coche?",
+    "flow.scheduleSub": "Elija la opción que figura en su factura: ciclo diario o ciclo semanal. La guía utiliza las horas valle (las más baratas) de ese ciclo.",
+    "vz.title": "Horas para programar",
+    "vz.daily": "Igual todos los días",
+    "vz.weekly": "Cambia el fin de semana",
+    "vz.dailyTech": "Ciclo diario",
+    "vz.weeklyTech": "Ciclo semanal",
+    "vz.cheaper": "más barato",
+    "vz.2027.title": "En 2027 cambiarán estas horas",
+    "flow.vehicle": "Coche",
+    "flow.backVehicle": "Coche",
+    "flow.done": "Listo",
+    "flow.dailyHours": "Horas para cargar",
+    "flow.weeklyExampleShort": "Horas para cargar (todos los días)",
+    "cost.lead": "Recorra 100 km por solo {v}, cargando por la noche.",
+    "meta.desc": "Aprenda a programar su coche eléctrico para cargar por la noche, en horas valle, en Portugal continental. Elija marca y modelo y siga los pasos en la app."
+})
+
+# Páginas por marca e modelo (integração SEO SIDN, fases 1 e 2, dez. 2026)
+UI.update({
+    "crumb.label": "Ruta hasta esta página",
+    "crumb.home": "Inicio",
+    "crumb.mobility": "Movilidad eléctrica",
+    "crumb.guide": "Cómo cargar",
+    "seo.h1Home": "¿Cómo cargar el coche eléctrico en casa?",
+    "seo.h1Brand": "¿Cómo cargar un {car} en casa?",
+    "seo.h1Model": "¿Cómo cargar el {car} en casa?",
+    "answer.model": "Para que el {car} cargue solo en horas valle, programe el horario {where}, en {n} pasos.",
+    "answer.hours": "En el ciclo diario, el periodo valle va de {s} a {e} todos los días. En el ciclo semanal, cambia según el día de la semana: de lunes a viernes, va de {ws} a {we}.",
+    "answer.inApp": "en la app {app}",
+    "answer.inBrandApp": "en la app oficial de la marca",
+    "steps.title": "Los {n} pasos {where}",
+    "steps.withScreens": "Ver paso a paso, con imágenes",
+    "models.others": "Otros modelos {brand}",
+    "brand.appTitle": "¿Cómo programar la carga en la app {app}?",
+    "brand.carTitle": "¿Dónde programar la carga de un {brand}?",
+    "brand.appText": "En la mayoría de los modelos {brand}, las horas de carga se programan en la app {app}. Elija el modelo arriba para ver los pasos correctos.",
+    "brand.carText": "Elija el modelo arriba para ver dónde se programa: en la pantalla del coche o en la app de la marca.",
+    "index.title": "Todas las marcas, de la A a la Z ({n})"
+})

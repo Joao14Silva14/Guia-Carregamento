@@ -7,51 +7,48 @@
   "redirects": [
     {
       "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "es"
-        }
-      ],
-      "destination": "/es/",
-      "permanent": true
+      "destination": "/mobilidade-eletrica/como-carregar/",
+      "statusCode": 301
     },
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "en"
-        }
-      ],
-      "destination": "/en/",
-      "permanent": true
+      "source": "/:lang(es|en|fr|de)",
+      "destination": "/mobilidade-eletrica/como-carregar/?lang=:lang",
+      "statusCode": 301
     },
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "fr"
-        }
-      ],
-      "destination": "/fr/",
-      "permanent": true
+      "source": "/:lang(es|en|fr|de)/",
+      "destination": "/mobilidade-eletrica/como-carregar/?lang=:lang",
+      "statusCode": 301
     },
     {
-      "source": "/",
-      "has": [
+      "source": "/mobilidade-eletrica",
+      "destination": "https://goldenergy.pt/mobilidade-eletrica/",
+      "statusCode": 301
+    },
+    {
+      "source": "/mobilidade-eletrica/",
+      "destination": "https://goldenergy.pt/mobilidade-eletrica/",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/mobilidade-eletrica/como-carregar/assets/(.*)",
+      "headers": [
         {
-          "type": "query",
-          "key": "lang",
-          "value": "de"
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
-      ],
-      "destination": "/de/",
-      "permanent": true
+      ]
+    },
+    {
+      "source": "/mobilidade-eletrica/como-carregar/(fonts|img)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ]
 }

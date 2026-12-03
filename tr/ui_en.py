@@ -233,3 +233,50 @@ UI.update({
     'seo.fallback': 'Without JavaScript, you can read the answers and hours here. Searching for a make and model requires the interactive guide.',
     'seo.ogAlt': 'Goldenergy illustration of a house beside an electric charging symbol',
 })
+
+# Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
+UI.update({
+    "hero.title": "Set your electric car to charge {vz}",
+    "hero.titleVz": "at night",
+    "hero.sub": "At night, during the off-peak hours of a two-rate tariff, electricity costs less. Choose your car and follow the steps in the app.",
+    "seo.scope": "Reference hours for mainland Portugal.",
+    "flow.scheduleTitle": "When should the car charge?",
+    "flow.scheduleSub": "Choose the option shown on your bill: daily cycle or weekly cycle. The guide uses the off-peak (cheapest) hours of that cycle.",
+    "vz.title": "Hours to set",
+    "vz.daily": "Same every day",
+    "vz.weekly": "Changes at weekends",
+    "vz.dailyTech": "Daily cycle",
+    "vz.weeklyTech": "Weekly cycle",
+    "vz.cheaper": "cheaper",
+    "vz.2027.title": "These hours change in 2027",
+    "flow.vehicle": "Car",
+    "flow.backVehicle": "Car",
+    "flow.done": "Done",
+    "flow.dailyHours": "Charging hours",
+    "flow.weeklyExampleShort": "Charging hours (every day)",
+    "cost.lead": "Spend only {v} per 100 km when charging at night.",
+    "meta.desc": "Set your electric car to charge at night, during off-peak hours, in mainland Portugal. Choose your make and model and follow the steps in the app."
+})
+
+# Páginas por marca e modelo (integração SEO SIDN, fases 1 e 2, dez. 2026)
+UI.update({
+    "crumb.label": "Breadcrumb",
+    "crumb.home": "Home",
+    "crumb.mobility": "Electric mobility",
+    "crumb.guide": "How to charge",
+    "seo.h1Home": "How to charge an electric car at home?",
+    "seo.h1Brand": "How to charge a {car} at home?",
+    "seo.h1Model": "How to charge the {car} at home?",
+    "answer.model": "To make the {car} charge only during off-peak hours, set the schedule {where}, in {n} steps.",
+    "answer.hours": "On the daily cycle, off-peak runs from {s} to {e} every day. On the weekly cycle, it depends on the day of the week: Monday to Friday, it runs from {ws} to {we}.",
+    "answer.inApp": "in the {app} app",
+    "answer.inBrandApp": "in the brand's official app",
+    "steps.title": "The {n} steps {where}",
+    "steps.withScreens": "Follow step by step, with images",
+    "models.others": "Other {brand} models",
+    "brand.appTitle": "How to schedule charging in the {app} app?",
+    "brand.carTitle": "Where to schedule charging on a {brand}?",
+    "brand.appText": "On most {brand} models, charging times are set in the {app} app. Choose the model above to see the right steps.",
+    "brand.carText": "Choose the model above to see where to set it: on the car's screen or in the brand's app.",
+    "index.title": "All brands, A to Z ({n})"
+})

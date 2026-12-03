@@ -233,3 +233,50 @@ UI.update({
     'seo.fallback': 'Sans JavaScript, consultez les réponses et les horaires sur cette page. La recherche par marque et modèle nécessite le guide interactif.',
     'seo.ogAlt': 'Illustration Goldenergy d’une maison près d’un symbole de recharge électrique',
 })
+
+# Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
+UI.update({
+    "hero.title": "Programmez votre voiture électrique pour recharger {vz}",
+    "hero.titleVz": "la nuit",
+    "hero.sub": "La nuit, pendant les heures creuses d'un tarif à deux plages horaires, l'électricité coûte moins cher. Choisissez la voiture et suivez les étapes dans l'app.",
+    "seo.scope": "Horaires de référence pour le Portugal continental.",
+    "flow.scheduleTitle": "À quelle heure recharger la voiture ?",
+    "flow.scheduleSub": "Choisissez l’option indiquée sur votre facture : cycle quotidien ou cycle hebdomadaire. Le guide utilise les heures creuses (les moins chères) de ce cycle.",
+    "vz.title": "Heures à programmer",
+    "vz.daily": "Identique tous les jours",
+    "vz.weekly": "Change le week-end",
+    "vz.dailyTech": "Cycle quotidien",
+    "vz.weeklyTech": "Cycle hebdomadaire",
+    "vz.cheaper": "moins cher",
+    "vz.2027.title": "Ces horaires changent en 2027",
+    "flow.vehicle": "Voiture",
+    "flow.backVehicle": "Voiture",
+    "flow.done": "Terminé",
+    "flow.dailyHours": "Heures de recharge",
+    "flow.weeklyExampleShort": "Heures de recharge (tous les jours)",
+    "cost.lead": "Dépensez seulement {v} aux 100 km en rechargeant la nuit.",
+    "meta.desc": "Programmez la recharge de votre voiture électrique la nuit, en heures creuses, au Portugal continental. Choisissez la marque et le modèle et suivez les étapes."
+})
+
+# Páginas por marca e modelo (integração SEO SIDN, fases 1 e 2, dez. 2026)
+UI.update({
+    "crumb.label": "Fil d'Ariane",
+    "crumb.home": "Accueil",
+    "crumb.mobility": "Mobilité électrique",
+    "crumb.guide": "Comment recharger",
+    "seo.h1Home": "Comment recharger la voiture électrique à la maison ?",
+    "seo.h1Brand": "Comment recharger une {car} à la maison ?",
+    "seo.h1Model": "Comment recharger la {car} à la maison ?",
+    "answer.model": "Pour que la {car} se recharge uniquement en heures creuses, programmez l'horaire {where}, en {n} étapes.",
+    "answer.hours": "En cycle journalier, les heures creuses vont de {s} à {e} tous les jours. En cycle hebdomadaire, elles changent selon le jour : du lundi au vendredi, de {ws} à {we}.",
+    "answer.inApp": "dans l'app {app}",
+    "answer.inBrandApp": "dans l'app officielle de la marque",
+    "steps.title": "Les {n} étapes {where}",
+    "steps.withScreens": "Suivre étape par étape, avec images",
+    "models.others": "Autres modèles {brand}",
+    "brand.appTitle": "Comment programmer la recharge dans l'app {app} ?",
+    "brand.carTitle": "Où programmer la recharge d'une {brand} ?",
+    "brand.appText": "Sur la plupart des modèles {brand}, les horaires de recharge se programment dans l'app {app}. Choisissez le modèle ci-dessus pour voir les bonnes étapes.",
+    "brand.carText": "Choisissez le modèle ci-dessus pour voir où le programmer : sur l'écran de la voiture ou dans l'app de la marque.",
+    "index.title": "Toutes les marques, de A à Z ({n})"
+})

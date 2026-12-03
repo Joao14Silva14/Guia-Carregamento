@@ -1,60 +1,89 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { LANGS, langPath, localizeURL, localeFromURL } from "../src/i18n/index.js";
-import { alternateLinks, FAQ_IDS, ERSE_URL, TARIFF_URL } from "../src/seo.js";
+import { BASE } from "../src/base.js";
+import { allRoutes } from "../src/navigation.js";
+import { pageOf, pageText, pageMetadata } from "../src/seo.js";
+import { langFromQuery } from "../src/i18n/index.js";
 import { generate } from "../scripts/prerender.mjs";
 
 const origin = "https://seo.example";
-const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url),"utf8"));
-const doc = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
+const excel = JSON.parse(await read("./fixtures/seo-pages.json"));
+const vercel = JSON.parse(await read("../vercel.json"));
+const doc = await read("../index.html");
 
-test("stable locales, legacy links, campaign query and shared vehicle", () => {
-  assert.equal(localeFromURL("/", ""), "pt");
-  assert.equal(localeFromURL("/", "?lang=ES"), "es");
-  assert.equal(localeFromURL("/de/", "?lang=pt"), "de");
-  assert.equal(localeFromURL("/", "?lang=invalid"), "pt");
-  assert.equal(localizeURL(new URL(origin+"/?lang=fr&utm_source=goldenergy#marca=BMW&modelo=iX1"),"fr").href,
-    origin+"/fr/?utm_source=goldenergy#marca=BMW&modelo=iX1");
+test("H1, title e description coincidem com o Excel da SIDN nas 420 paginas", () => {
+  const routes = allRoutes();
+  assert.equal(routes.length, Object.keys(excel).length);
+  for (const r of routes) {
+    const e = excel[r.path.slice(BASE.length)];
+    assert.ok(e, r.path);
+    const page = pageOf(r.nav);
+    assert.equal(page.type, e.type);
+    assert.deepEqual(pageText(page), { h1: e.h1, title: e.title, desc: e.desc }, r.path);
+  }
 });
 
-test("production generator exposes five localized pages without JavaScript", async () => {
-  const dir = await mkdtemp(join(tmpdir(),"guia-seo-"));
+test("dados estruturados: WebPage + BreadcrumbList e HowTo nos modelos", () => {
+  const model = allRoutes().find(r => r.path === BASE + "bmw/ix1/");
+  const m = pageMetadata(model.nav, origin);
+  const types = m.schema["@graph"].map(g => g["@type"]);
+  assert.deepEqual(types, ["WebPage", "BreadcrumbList", "HowTo"]);
+  const crumbs = m.schema["@graph"][1].itemListElement;
+  assert.deepEqual(crumbs.map(c => c.name), ["Início", "Mobilidade elétrica", "Como carregar", "BMW", "iX1"]);
+  assert.equal(crumbs.at(-1).item, origin + BASE + "bmw/ix1/");
+  const steps = m.schema["@graph"][2].step;
+  assert.ok(steps.length >= 3);
+  for (const s of steps) assert.doesNotMatch(s.text, /[{}<>]/);
+});
+
+test("idioma so na interface: ?lang= valido, sem caminhos por idioma", () => {
+  assert.equal(langFromQuery("?lang=ES"), "es");
+  assert.equal(langFromQuery("?lang=xx"), null);
+  assert.equal(langFromQuery(""), null);
+  const r = vercel.redirects;
+  assert.ok(r.some(x => x.source === "/" && x.destination === BASE && x.statusCode === 301));
+  assert.ok(r.some(x => x.source === "/:lang(es|en|fr|de)/" && x.destination === BASE + "?lang=:lang"));
+  assert.equal(vercel.trailingSlash, true);
+  assert.equal(vercel.outputDirectory, "dist");
+});
+
+test("o gerador publica uma pagina por URL, sitemap, robots e 404", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "guia-seo-"));
   try {
-    const template = doc.replace('/src/main.jsx','/assets/main-MOCK.js');
-    await writeFile(join(dir,"index.html"),template);
-    await generate(dir,origin,{renderPage: async(code,dict)=>`<main><h1>${dict.ui['hero.title'].replace('{vz}',dict.ui['hero.titleVz'])}</h1><div role="search">${dict.ui['search.label']}<input id="q"></div><details><summary>${dict.ui['seo.heading']}</summary><h2>${dict.ui['seo.q1']}</h2><p>${dict.ui['seo.a1']}</p><a href="${TARIFF_URL}">${dict.ui['seo.tariff']}</a><a href="${ERSE_URL}">${dict.ui['seo.erse']}</a></details></main>`});
-    const xml=await readFile(join(dir,"sitemap.xml"),"utf8");
-    assert.equal((xml.match(/<loc>/g)||[]).length,5);
-    assert.equal(vercel.trailingSlash,true);
-    for (const code of ["es","en","fr","de"]) assert.ok(vercel.redirects.some(r=>r.source==="/"&&r.destination===`/${code}/`&&r.has?.some(p=>p.key==="lang"&&p.value===code)));
-    const robots=await readFile(join(dir,"robots.txt"),"utf8");
-    assert.match(robots,/User-agent: OAI-SearchBot\nAllow: \/\n/);
-    assert.match(robots,/User-agent: GPTBot\nDisallow: \/\n/);
-    assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
-    for (const l of LANGS) {
-      const html=await readFile(join(dir,langPath(l.code),"index.html"),"utf8");
-      assert.equal((html.match(/<title>/g)||[]).length,1);
-      assert.equal((html.match(/<meta name="description"/g)||[]).length,1);
-      assert.equal((html.match(/<h1>/g)||[]).length,1);
-      assert.equal((html.match(/<h2>/g)||[]).length,1);
-      assert.ok(html.includes('role="search"'));
-      assert.ok(html.includes("Como programar") || html.includes("How do I schedule") || html.includes("Comment programmer") || html.includes("Wie plane") || html.includes("¿Cómo se programa"));
-      assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1);
-      assert.equal((html.match(/<link rel="alternate"/g)||[]).length,6);
-      assert.ok(html.includes(`<html lang="${l.html}">`));
-      assert.ok(html.includes(`href="${origin+langPath(l.code)}"`));
-      for (const [code, href] of alternateLinks(origin)) assert.ok(html.includes(`hreflang="${code}" href="${href}"`));
-      for (const href of [TARIFF_URL,ERSE_URL]) assert.ok(html.includes(`<a href="${href}">`));
-      assert.ok(html.includes('name="twitter:card"'));
-      assert.ok(html.includes('src="/assets/main-MOCK.js"'));
-      assert.ok(xml.includes(`<loc>${origin+langPath(l.code)}</loc>`));
-      const schema=JSON.parse(html.match(/id="guide-schema" type="application\/ld\+json">([^<]+)/)[1]);
-      assert.equal(schema['@type'],'WebPage');
-      assert.equal(schema.inLanguage,l.html);
-      assert.equal(schema.url,origin+langPath(l.code));
+    await mkdir(join(dir, BASE), { recursive: true });
+    const template = doc.replace('/src/main.jsx', BASE + 'assets/main-MOCK.js');
+    await writeFile(join(dir, BASE, "index.html"), template);
+    const fake = path => {
+      const nav = allRoutes().find(r => r.path === path).nav;
+      const m = pageMetadata(nav, origin);
+      const steps = m.schema["@graph"][2]?.step || [];
+      return `<style id="ge-ui-css">.ge{color:#171424}</style><main><h1>${m.h1.replace(/&/g, "&amp;")}</h1><div role="search"><input id="q"></div>${steps.map((s, i) => `<li id="passo-${i + 1}">${s.text}</li>`).join("")}</main>`;
+    };
+    const n = await generate(dir, origin, { renderPage: fake });
+    assert.equal(n, 420);
+    const xml = await readFile(join(dir, BASE, "sitemap.xml"), "utf8");
+    assert.equal((xml.match(/<loc>/g) || []).length, 420);
+    assert.ok(xml.includes(`<loc>${origin + BASE}bmw/ix1/</loc>`));
+    const robots = await readFile(join(dir, "robots.txt"), "utf8");
+    assert.match(robots, /User-agent: GPTBot\nDisallow: \/\n/);
+    assert.ok(robots.includes(`Sitemap: ${origin + BASE}sitemap.xml`));
+    assert.match(await readFile(join(dir, "404.html"), "utf8"), /noindex/);
+    for (const p of ["", "bmw/", "bmw/ix1/", "lynk-co/02/"]) {
+      const html = await readFile(join(dir, BASE, p, "index.html"), "utf8");
+      assert.equal((html.match(/<title>/g) || []).length, 1, p);
+      assert.equal((html.match(/<h1>/g) || []).length, 1, p);
+      assert.equal((html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1], origin + BASE + p);
+      assert.equal((html.match(/hreflang/g) || []).length, 0);
+      assert.ok(html.includes('<html lang="pt-PT">'));
+      assert.match(html, /<link rel="stylesheet" href="\/mobilidade-eletrica\/como-carregar\/assets\/guia-ui\.[0-9a-f]{10}\.css">/);
+      assert.ok(html.includes('<style id="ge-ui-css"></style>'), "estilos fora do HTML");
+      assert.equal(html.includes("electric-love-casa"), p === "", "imagem da casa so na pagina inicial");
+      const schema = JSON.parse(html.match(/id="guide-schema" type="application\/ld\+json">([^<]+)/)[1]);
+      assert.equal(schema["@graph"][0].url, origin + BASE + p);
     }
-  } finally { await rm(dir,{recursive:true,force:true}); }
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

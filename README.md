@@ -1,7 +1,29 @@
 # Guia de carregamento programado · Goldenergy
 
-Percurso responsivo em React, Vite e Tailwind: veículo, horário, passos na app e conclusão. Suporta português, espanhol, inglês, francês e alemão, com HTML estático por idioma gerado durante o build. Sitemap, `robots.txt`, títulos locais, canónicos, `hreflang` e metadados sociais são gerados a partir do conteúdo traduzido. Para rever as decisões editoriais/SEO, configurar verificações ou publicar, consulte `INSTRUCOES.md`.
+Guia em React, Vite e Tailwind para programar o carregamento do carro elétrico nas horas de vazio, na app de cada marca. Percurso por ecrãs: **Carro → Horário → Passos na app → Pronto**.
 
-Com Node.js 22 e as dependências do projeto instaladas, execute `npm run dev`. `npm test` verifica o percurso, as seleções e as ligações partilháveis; `npm run build` produz a pasta `dist`.
+- Endereço final: `https://goldenergy.pt/mobilidade-eletrica/como-carregar/` (proxy da Signed para o Vercel).
+- 420 páginas HTML geradas no build: página principal, 86 marcas e 333 modelos (`/marca/` e `/marca/modelo/`).
+- Português indexado. ES, EN, FR e DE só pelo seletor de idioma (`?lang=es`), sem páginas próprias nem `hreflang`.
 
-Para publicação e testes em desktop e telemóvel, consulte `INSTRUCOES.md`.
+## Comandos (Node.js 22)
+
+| Comando | O que faz |
+|---|---|
+| `npm install` | Instala as dependências |
+| `npm run dev` | Abre o guia em `http://localhost:5173/mobilidade-eletrica/como-carregar/` |
+| `npm test` | Testa rotas, metadados, titles do Excel da SIDN e navegação |
+| `npm run build` | Gera `dist/` com as 420 páginas, `sitemap.xml`, `robots.txt` e `404.html` |
+
+## Onde mudar o quê
+
+| Ficheiro | Conteúdo |
+|---|---|
+| `src/base.js` | Caminho base (`/mobilidade-eletrica/como-carregar/`) e domínio canónico |
+| `src/hours.js` | Horas de vazio por ciclo — fonte única |
+| `src/data/routes.js` | Slugs de marcas e modelos. Gerado por `python3 tr/routes_from_sidn.py` a partir de `docs/sidn-urls-guia-carga.xlsx` — não editar à mão |
+| `src/seo.js` | Titles, descrições, H1, migas e JSON-LD (fórmulas do Excel) |
+| `src/navigation.js` | Conversão entre URL e estado do guia |
+| `tr/ui_*.py` → `python3 tr/build.py` | Textos da interface nos 5 idiomas (gera `src/i18n/*.json`) |
+
+Publicação, pedidos à Signed e testes: ver `INSTRUCOES.md`.

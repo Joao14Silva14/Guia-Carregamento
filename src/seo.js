@@ -1,40 +1,109 @@
-import { LANGS, langInfo, langPath } from "./i18n/index.js";
+import { BRANDS, GUIDES } from "./engine.js";
+import { BASE, SITE_ORIGIN, PARENT_URL } from "./base.js";
+import { CYC } from "./hours.js";
+import { INITIAL, seoBrand, seoModel, brandPath, modelPath, pathFor, guideKey } from "./navigation.js";
 
-export const DEFAULT_ORIGIN = "https://guia-carregamento.vercel.app";
+/* Metadados de cada URL (só em português: os outros idiomas são apenas uma opção na página).
+   Os textos seguem as fórmulas do Excel da SIDN (docs/sidn-urls-guia-carga.xlsx); o teste
+   test/seo.test.js confirma que as 420 páginas coincidem com esse ficheiro. */
+export const DEFAULT_ORIGIN = SITE_ORIGIN;
 export const TARIFF_URL = "https://goldenergy.pt/mobilidade-eletrica/carregar-em-casa/";
 export const ERSE_URL = "https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/";
 export const FAQ_IDS = [1, 2, 3, 4];
-export const alternateLinks = origin => [
-  ...LANGS.map(l => [l.code === "pt" ? "pt-PT" : l.code, origin + langPath(l.code)]),
-  ["x-default", origin + langPath("en")],
-];
+const PUBLISHER = { "@type": "Organization", name: "Goldenergy", url: "https://goldenergy.pt/" };
+const brandByName = new Map(BRANDS.map(b => [b.name, b]));
+const where = b => (b.app ? "na app " + b.app : "no ecrã do carro ou na wallbox");
 
-export function pageMetadata(code, t, origin = DEFAULT_ORIGIN) {
-  const canonical = origin + langPath(code);
-  const lang = langInfo(code).html;
-  const title = t("meta.title"), description = t("meta.desc");
-  const image = origin + "/img/guia-partilha.jpg";
-  return { title, description, canonical, lang, image, alt: t("seo.ogAlt"),
-    schema: {
-      "@context": "https://schema.org", "@type": "WebPage", "@id": canonical,
-      url: canonical, name: title, description, inLanguage: lang,
-      publisher: { "@type": "Organization", name: "Goldenergy", url: "https://goldenergy.pt/" },
-      about: { "@type": "Thing", name: t("hero.title").replace("{vz}", t("hero.titleVz")) },
-    },
+/* Tipo de página de um estado: home, brand ou model ("__other" e o ecrã inicial ficam na home) */
+export function pageOf(nav = INITIAL) {
+  const b = nav.brand && nav.brand !== "__other" ? brandByName.get(nav.brand) : null;
+  const path = pathFor(nav);
+  if (!b || path === BASE) return { type: "home", path };
+  if (nav.family >= 0 && path === modelPath(b.name, nav.family)) return { type: "model", path, b, family: nav.family };
+  return { type: "brand", path, b };
+}
+
+export function pageText(page) {
+  if (page.type === "model") {
+    const n = seoModel(page.b.name, page.family);
+    return {
+      h1: `Como carregar o ${n} em casa?`,
+      title: `Como carregar o ${n} em casa nas horas de vazio | Goldenergy`,
+      desc: `Passo a passo para o ${n} carregar em casa só nas horas de vazio (${CYC.diario.join("–")} no ciclo diário), ${where(page.b)}.`,
+    };
+  }
+  if (page.type === "brand") {
+    const n = seoBrand(page.b.name);
+    return {
+      h1: `Como carregar um ${n} em casa?`,
+      title: `Como carregar um ${n} em casa nas horas de vazio | Goldenergy`,
+      desc: `Passo a passo para programar o carregamento de um ${n} em casa nas horas de vazio, ${where(page.b)}. Guia para todos os modelos ${n}.`,
+    };
+  }
+  return {
+    h1: "Como carregar o carro elétrico em casa?",
+    title: "Como carregar o carro elétrico em casa nas horas de vazio | Goldenergy",
+    desc: `Escolha a marca e o modelo e siga o passo a passo para o carro elétrico carregar em casa só nas horas de vazio. Guia gratuito para ${BRANDS.length} marcas.`,
   };
 }
 
-export function syncPageMetadata(code, t, doc = document) {
+/* Migas de pão: Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
+export function crumbs(page) {
+  const out = [
+    { key: "crumb.home", name: "Início", href: "https://goldenergy.pt/", external: true },
+    { key: "crumb.mobility", name: "Mobilidade elétrica", href: PARENT_URL, external: true },
+    { key: "crumb.guide", name: "Como carregar", href: BASE },
+  ];
+  if (page.type !== "home") out.push({ name: seoBrand(page.b.name), href: brandPath(page.b.name) });
+  if (page.type === "model") out.push({ name: seoModel(page.b.name, page.family).replace(seoBrand(page.b.name) + " ", ""), href: page.path });
+  return out;
+}
+
+/* Passos do guia em texto simples (para o HowTo) */
+const plain = (s, b, p) => String(s).replace(/<\/?b>/g, "").replace(/\{app\}/g, b.app || "oficial da " + b.name)
+  .replace(/\{inicio\}/g, p[0]).replace(/\{fim\}/g, p[1]);
+export function stepsText(b, family) {
+  const g = GUIDES[guideKey(b.name, family)] || GUIDES.generic;
+  return g.steps.map(s => plain(s, b, CYC.diario));
+}
+
+export function pageMetadata(nav, origin = DEFAULT_ORIGIN) {
+  const page = pageOf(nav), txt = pageText(page);
+  const canonical = origin + page.path;
+  const image = origin + BASE + "img/guia-partilha.jpg";
+  const id = canonical + "#webpage";
+  const graph = [{
+    "@type": "WebPage", "@id": id, url: canonical, name: txt.title, headline: txt.h1, description: txt.desc,
+    inLanguage: "pt-PT", isPartOf: { "@type": "WebSite", name: "Goldenergy", url: origin + "/" }, publisher: PUBLISHER,
+    breadcrumb: { "@id": canonical + "#breadcrumb" },
+  }, {
+    "@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
+    itemListElement: crumbs(page).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.href.startsWith("http") ? c.href : origin + c.href })),
+  }];
+  if (page.type === "model") {
+    graph.push({
+      "@type": "HowTo", "@id": canonical + "#howto", name: txt.h1, description: txt.desc, inLanguage: "pt-PT",
+      ...(page.b.app ? { tool: [{ "@type": "HowToTool", name: "App " + page.b.app }] } : {}),
+      step: stepsText(page.b, page.family).map((text, i) => ({ "@type": "HowToStep", position: i + 1, name: `Passo ${i + 1}`, text, url: canonical + "#passo-" + (i + 1) })),
+    });
+  }
+  return {
+    ...txt, page, canonical, image, lang: "pt-PT", alt: "Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico",
+    schema: { "@context": "https://schema.org", "@graph": graph },
+  };
+}
+
+/* Atualiza o <head> quando a navegação muda de página sem recarregar */
+export function syncPageMetadata(nav, doc = document) {
   const canonical = doc.querySelector('link[rel="canonical"]');
   const origin = canonical ? new URL(canonical.href).origin : DEFAULT_ORIGIN;
-  const m = pageMetadata(code, t, origin);
+  const m = pageMetadata(nav, origin);
   const set = (selector, value) => { const el = doc.querySelector(selector); if (el) el.setAttribute("content", value); };
   doc.title = m.title;
   if (canonical) canonical.href = m.canonical;
-  set('meta[name="description"]', m.description);
+  set('meta[name="description"]', m.desc);
   set('meta[property="og:url"]', m.canonical);
-  for (const [key, val] of Object.entries({title:m.title, description:m.description, "image:alt":m.alt})) set(`meta[property="og:${key}"]`, val);
-  for (const [key, val] of Object.entries({title:m.title, description:m.description, "image:alt":m.alt})) set(`meta[name="twitter:${key}"]`, val);
+  for (const pre of ['meta[property="og:', 'meta[name="twitter:']) { set(pre + 'title"]', m.title); set(pre + 'description"]', m.desc); }
   const ld = doc.getElementById("guide-schema");
   if (ld) ld.textContent = JSON.stringify(m.schema);
 }

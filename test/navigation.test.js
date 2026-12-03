@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BRANDS, GUIDES } from "../src/engine.js";
-import { INITIAL, fromHash, toHash, transition, guideKey } from "../src/navigation.js";
+import { BASE } from "../src/base.js";
+import { INITIAL, OTHER_HASH, fromHash, navFromPath, pathFor, hashFor, allRoutes, transition, guideKey } from "../src/navigation.js";
 
 const move = (nav, type, options) => transition(nav, { ...options, type });
 const bmw = BRANDS.find(b => b.name === "BMW");
@@ -17,58 +18,73 @@ test("veiculo, horario, passo e conclusao sao ecras distintos", () => {
   const first = move(bmwWeekly, "guide");
   assert.equal(first.view, "guide");
   assert.equal(first.step, 0);
-  const second = move(first, "step", { step: 1 });
-  const done = move(second, "done");
+  const done = move(move(first, "step", { step: 1 }), "done");
   assert.equal(done.view, "done");
   assert.equal(move(done, "guide", { restart: true }).step, 0);
-  assert.equal(move(done, "vehicle").family, ix1);
+  const back = move(done, "vehicle");
+  assert.equal(back.view, "models");
+  assert.equal(back.family, -1);
+  assert.equal(back.cycle, "semanal");
 });
 
 test("alterar ciclo no meio do guia preserva modelo e passo", () => {
-  const step = move(bmwWeekly, "step", { step: 2 });
-  const edit = move(step, "schedule");
-  assert.equal(edit.view, "schedule");
+  const edit = move(move(bmwWeekly, "step", { step: 2 }), "schedule");
   const next = move(move(edit, "cycle", { cycle: "diario" }), "guide");
   assert.equal(next.step, 2);
   assert.equal(next.family, ix1);
   assert.equal(next.cycle, "diario");
 });
 
-test("selecionar a mesma marca, modelo ou pesquisa limpa a selecao", () => {
+test("selecionar a mesma marca ou modelo limpa a selecao", () => {
   assert.deepEqual(move(bmwModels, "brand", { brand: "BMW" }), INITIAL);
   assert.deepEqual(move(bmwSchedule, "brand", { brand: "BMW", family: ix1 }), INITIAL);
-  const changed = move(move(bmwWeekly, "vehicle"), "model", { family: ix1 });
-  assert.equal(changed.family, -1);
-  assert.equal(changed.cycle, "semanal");
 });
 
-test("ligacoes antigas e novas abrem o guia sem depender da versao", () => {
-  const hash = toHash(bmwWeekly);
-  assert.ok(hash.includes("marca=BMW&modelo=iX1&ciclo=semanal"));
-  const linked = fromHash(hash + "&versao=eDrive20");
-  assert.deepEqual(linked, { ...bmwWeekly, view: "guide", step: 0 });
+test("cada estado tem um URL limpo: inicio, marca ou modelo", () => {
+  assert.equal(pathFor(INITIAL), BASE);
+  assert.equal(pathFor(bmwModels), BASE + "bmw/");
+  assert.equal(pathFor(bmwSchedule), BASE + "bmw/ix1/");
+  assert.equal(pathFor(move(bmwWeekly, "step", { step: 3 })), BASE + "bmw/ix1/", "o passo e o ciclo nao mudam o URL");
+  assert.deepEqual(navFromPath(BASE + "bmw/ix1/"), { ...INITIAL, view: "schedule", brand: "BMW", family: ix1 });
+  assert.deepEqual(navFromPath(BASE + "BMW/iX1/"), navFromPath(BASE + "bmw/ix1/"), "maiusculas no URL");
+  assert.deepEqual(navFromPath(BASE.slice(0, -1)), INITIAL);
+  assert.equal(navFromPath(BASE + "bmw/nao-existe/"), null);
+  assert.equal(navFromPath(BASE + "nao-existe/"), null);
+  assert.equal(navFromPath(BASE + "bmw/ix1/extra/"), null);
+  assert.equal(navFromPath("/"), null);
+});
+
+test("ligacoes antigas (#marca=) continuam a abrir o modelo", () => {
+  const linked = fromHash("#marca=BMW&modelo=iX1&ciclo=semanal&versao=eDrive20");
+  assert.deepEqual(linked, { ...bmwWeekly, step: 0 });
+  assert.equal(pathFor(linked), BASE + "bmw/ix1/");
   assert.equal(fromHash("#marca=BMW").view, "models");
-  assert.equal(fromHash("#marca=inexistente").view, "vehicle");
+  assert.equal(fromHash("#marca=inexistente"), null);
 });
 
-test("outra marca segue o mesmo fluxo, sem exigir modelo", () => {
+test("outra marca fica na pagina inicial, com ancora propria", () => {
   const other = move(INITIAL, "other");
   assert.equal(other.view, "schedule");
-  assert.equal(fromHash(toHash(other)).view, "guide");
+  assert.equal(pathFor(other), BASE);
+  assert.equal(hashFor(other), OTHER_HASH);
+  assert.equal(fromHash(OTHER_HASH).brand, "__other");
   assert.equal(guideKey(other.brand, other.family), "generic");
   assert.deepEqual(move(other, "other", { toggle: true }), INITIAL);
 });
 
-test("todos os modelos do catalogo reabrem com o guia e passos validos", () => {
-  for (const b of BRANDS) b.families.forEach((_, family) => {
-    const nav = move(INITIAL, "brand", { brand: b.name, family });
-    assert.equal(nav.view, "schedule");
-    const linked = fromHash(toHash(nav));
-    assert.deepEqual(linked, { ...nav, view: "guide" });
-    const g = GUIDES[guideKey(b.name, family)];
-    assert.ok(g);
-    const last = move(nav, "step", { step: 100 });
-    assert.equal(last.step, g.steps.length - 1);
+test("todas as paginas publicadas reabrem no ecra certo, com guia e passos validos", () => {
+  const routes = allRoutes();
+  assert.equal(routes.length, 1 + BRANDS.length + BRANDS.reduce((n, b) => n + b.families.length, 0));
+  assert.equal(new Set(routes.map(r => r.path)).size, routes.length, "URLs unicos");
+  for (const r of routes) {
+    assert.match(r.path, /^\/mobilidade-eletrica\/como-carregar\/([a-z0-9-]+\/){0,2}$/);
+    assert.ok(r.nav, r.path);
+    assert.equal(pathFor(r.nav), r.path);
+    if (r.type !== "model") continue;
+    assert.equal(r.nav.view, "schedule");
+    const g = GUIDES[guideKey(r.nav.brand, r.nav.family)];
+    assert.ok(g, r.path);
+    assert.equal(move(r.nav, "step", { step: 100 }).step, g.steps.length - 1);
     for (const k of g.map) assert.ok(g.screens[k]);
-  });
+  }
 });

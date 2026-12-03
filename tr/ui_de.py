@@ -233,3 +233,50 @@ UI.update({
     'seo.fallback': 'Ohne JavaScript können Sie die Antworten und Tarifzeiten lesen. Für die Suche nach Marke und Modell benötigen Sie die interaktive Anleitung.',
     'seo.ogAlt': 'Goldenergy-Illustration eines Hauses neben einem Ladesymbol',
 })
+
+# Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
+UI.update({
+    "hero.title": "Stellen Sie Ihr E-Auto so ein, dass es {vz} lädt",
+    "hero.titleVz": "nachts",
+    "hero.sub": "Nachts, in den Niedertarifzeiten eines Zweitarifs, ist Strom günstiger. Wählen Sie Ihr Auto und folgen Sie den Schritten in der App.",
+    "seo.scope": "Referenzzeiten für das portugiesische Festland.",
+    "flow.scheduleTitle": "Wann soll das Auto laden?",
+    "flow.scheduleSub": "Wählen Sie die Option auf Ihrer Rechnung: täglicher oder wöchentlicher Zyklus. Die Anleitung verwendet die Niedertarifzeiten (die günstigsten) dieses Zyklus.",
+    "vz.title": "Einzustellende Zeiten",
+    "vz.daily": "Jeden Tag gleich",
+    "vz.weekly": "Am Wochenende anders",
+    "vz.dailyTech": "Täglicher Zyklus",
+    "vz.weeklyTech": "Wöchentlicher Zyklus",
+    "vz.cheaper": "günstiger",
+    "vz.2027.title": "2027 ändern sich diese Zeiten",
+    "flow.vehicle": "Auto",
+    "flow.backVehicle": "Auto",
+    "flow.done": "Fertig",
+    "flow.dailyHours": "Ladezeiten",
+    "flow.weeklyExampleShort": "Ladezeiten (jeden Tag)",
+    "cost.lead": "Nur {v} pro 100 km, wenn Sie nachts laden.",
+    "meta.desc": "Stellen Sie Ihr E-Auto so ein, dass es nachts zu Niedertarifzeiten lädt, auf dem portugiesischen Festland. Marke und Modell wählen und den Schritten in der App folgen."
+})
+
+# Páginas por marca e modelo (integração SEO SIDN, fases 1 e 2, dez. 2026)
+UI.update({
+    "crumb.label": "Brotkrümelnavigation",
+    "crumb.home": "Startseite",
+    "crumb.mobility": "Elektromobilität",
+    "crumb.guide": "Richtig laden",
+    "seo.h1Home": "Wie lädt man das Elektroauto zu Hause?",
+    "seo.h1Brand": "Wie lädt man einen {car} zu Hause?",
+    "seo.h1Model": "Wie lädt man den {car} zu Hause?",
+    "answer.model": "Damit der {car} nur im Niedertarif lädt, stellen Sie den Zeitplan {where} ein – in {n} Schritten.",
+    "answer.hours": "Im Tageszyklus gilt der Niedertarif täglich von {s} bis {e} Uhr. Im Wochenzyklus hängt er vom Wochentag ab: Montag bis Freitag von {ws} bis {we} Uhr.",
+    "answer.inApp": "in der App {app}",
+    "answer.inBrandApp": "in der offiziellen App der Marke",
+    "steps.title": "Die {n} Schritte {where}",
+    "steps.withScreens": "Schritt für Schritt mit Bildern",
+    "models.others": "Weitere {brand}-Modelle",
+    "brand.appTitle": "Wie plant man das Laden in der App {app}?",
+    "brand.carTitle": "Wo plant man das Laden bei einem {brand}?",
+    "brand.appText": "Bei den meisten {brand}-Modellen werden die Ladezeiten in der App {app} eingestellt. Wählen Sie oben das Modell, um die passenden Schritte zu sehen.",
+    "brand.carText": "Wählen Sie oben das Modell, um zu sehen, wo es eingestellt wird: im Fahrzeugdisplay oder in der App der Marke.",
+    "index.title": "Alle Marken von A bis Z ({n})"
+})

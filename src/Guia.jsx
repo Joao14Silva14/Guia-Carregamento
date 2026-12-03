@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { BRANDS, GUIDES, ALIAS, TOP, norm, initials, logoUrl, photoFor, STORE, deviceHTML, DEVICE_CSS, themeFor, appLabel, SKIN, shotFor, CAR_SVG, LOGO, setMS, setDays, storeLinks } from "./engine.js";
-import { LANGS, langInfo, langPath, localizeURL, preferredLanguage, persistLang, fill, trHTML } from "./i18n/index.js";
-import { INITIAL, SECTIONS, fromHash, toHash, transition } from "./navigation.js";
-import { ERSE_URL, TARIFF_URL, FAQ_IDS, syncPageMetadata } from "./seo.js";
+import { LANGS, langInfo, langFromQuery, savedLang, preferredLanguage, persistLang, fill, trHTML } from "./i18n/index.js";
+import { INITIAL, SECTIONS, OTHER_HASH, fromHash, navFromPath, pathFor, hashFor, brandPath, modelPath, seoBrand, seoModel, transition } from "./navigation.js";
+import { ERSE_URL, TARIFF_URL, FAQ_IDS, syncPageMetadata, pageOf, crumbs } from "./seo.js";
+import { BASE } from "./base.js";
+import { CYC } from "./hours.js";
 /*
  * Goldenergy · Guia para programar o carregamento do carro elétrico nas horas de vazio — INTERFACE
  * React 18 + Tailwind CSS. Textos em src/i18n/*.json (PT é a fonte). Dados e maquetas em src/engine.js.
@@ -24,17 +26,16 @@ const OFFER = {
   precosPdf: "https://goldenergy.pt/resources/data/website/documentos/precos_lp_carregar_em_casa.pdf",
   solar: "https://goldenergy.pt/paineis-solares/",
 };
-const IMG = { hero: "/img/electric-love-casa.webp" };
+const IMG = { hero: BASE + "img/electric-love-casa.webp" };
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const ERSE_2027 = "https://www.erse.pt/media/3eec14ln/cp137_fecho_ersexplica_pr_horarios.pdf";
-const CYC = { diario: ["22:00", "08:00"], semanal: ["00:00", "07:00"] };
 const USE_UTM = false;
 const utm = (url, content) => !USE_UTM ? url : url + (url.includes("?") ? "&" : "?") + "utm_source=guia-carregamento&utm_medium=referral&utm_campaign=carregar-em-casa&utm_content=" + content;
 const track = (id, extra) => { try { (window.dataLayer = window.dataLayer || []).push({ event: "cta_click", cta_id: id, ...(extra || {}) }); } catch (e) { } };
 /* Imagens externas (logótipos jsdelivr, fotos Wikimedia/EV Database): "auto" desliga-as dentro de iframes com CSP restritiva */
 const REMOTE_IMAGES = "auto";
 const REMOTE = REMOTE_IMAGES === "auto"
-  ? (() => { try { return typeof window !== "undefined" && window.self === window.top; } catch (e) { return false; } })()
+  ? (() => { try { return typeof window === "undefined" || window.self === window.top; } catch (e) { return false; } })()
   : !!REMOTE_IMAGES;
 const OTHER = { name: "__other", guide: "generic", app: "", families: [], other: true };
 const cx = (...a) => a.filter(Boolean).join(" ");
@@ -47,11 +48,11 @@ function guideFor(b, f) { if (!b) return null; const gk = (f && f.guide) || b.gu
 /* ===================== i18n em runtime ===================== */
 /* Lua (vazio) e sol (fora de vazio) junto aos termos de cada idioma */
 const VZ = {
-  pt: { re: /(fora d[oe] vazio|\bvazio\b)/gi, sun: s => /^fora/i.test(s) },
-  es: { re: /(fuera de(?:l| las horas)? valle|(?:\b(?:horas|periodo|horario) )?\bvalle\b)/gi, sun: s => /^fuera/i.test(s) },
-  en: { re: /(\boff-peak\b|\bpeak\b)/gi, sun: s => /^peak/i.test(s) },
-  fr: { re: /(heures? pleines?|heures? creuses?)/gi, sun: s => /pleine/i.test(s) },
-  de: { re: /(Hochtarif\w*|Niedertarif\w*)/g, sun: s => /^Hoch/.test(s) },
+  pt: { re: /(fora d[oe] vazio|\bvazio\b|à noite|durante o dia)/gi, sun: s => /^fora|dia$/i.test(s) },
+  es: { re: /(fuera de(?:l| las horas)? valle|(?:\b(?:horas|periodo|horario) )?\bvalle\b|por la noche|durante el día)/gi, sun: s => /^fuera|día$/i.test(s) },
+  en: { re: /(\boff-peak\b|\bpeak\b|at night|during the day)/gi, sun: s => /^peak|day$/i.test(s) },
+  fr: { re: /(heures? pleines?|heures? creuses?|la nuit|en journée|pendant la journée)/gi, sun: s => /pleine|journée/i.test(s) },
+  de: { re: /(Hochtarif\w*|Niedertarif\w*|nachts|tagsüber)/g, sun: s => /^(Hoch|tags)/.test(s) },
 };
 function makeI18n(lang, dict, pt) {
   const ui = (dict && dict.ui) || {}, pui = (pt && pt.ui) || {};
@@ -72,6 +73,9 @@ function makeI18n(lang, dict, pt) {
 }
 const I18n = React.createContext(null);
 const useL = () => React.useContext(I18n);
+/* Só depois de arrancar no navegador se usa o que depende do aparelho (loja da app), para o HTML do servidor coincidir */
+const Hydrated = React.createContext(false);
+const useStore = () => (React.useContext(Hydrated) ? STORE : "google");
 /* Texto com <b>…</b> e {variáveis} (que podem ser nós React); acrescenta lua/sol aos termos de vazio */
 function Tx({ k, vars, text, plain }) {
   const L = useL();
@@ -153,14 +157,44 @@ const Ext = () => { const L = useL(); return <span className="sr-only"> ({L.t("a
 const A = ({ href, children, className, onClick }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={cx("ge-link", className)}>{children}<Ext /></a>
 );
+/* Ligação interna: <a href> real (motores de pesquisa, abrir noutro separador) que navega sem recarregar */
+const RouteLink = ({ href, onNav, children, ...rest }) => (
+  <a href={href} {...rest} onClick={e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.altKey || e.shiftKey || e.ctrlKey) return;
+    e.preventDefault(); onNav();
+  }}>{children}</a>
+);
+/* Migas de pão: Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
+function Crumbs({ page, onHome, onBrand }) {
+  const L = useL();
+  const items = crumbs(page);
+  return (
+    <nav aria-label={L.t("crumb.label")} className="ge-crumbs print:hidden">
+      <ol>
+        {items.map((c, i) => {
+          const name = c.key ? L.t(c.key) : c.name;
+          return (
+            <li key={i} className={c.external ? "is-ext" : undefined}>
+              {i === items.length - 1 ? <span aria-current="page">{name}</span>
+                : c.external ? <a href={c.href} className="ge-focus">{name}</a>
+                : <RouteLink href={c.href} onNav={i === 2 ? onHome : onBrand} className="ge-focus">{name}</RouteLink>}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 /* Nome da app com ligação para a loja do sistema operativo de quem visita */
 function AppName({ name }) {
   const L = useL();
+  const os = useStore();
   const s = storeLinks(name, L.info.hl, L.info.cc);
   if (!s) return <b className="font-bold">{name}</b>;
-  const store = STORE === "apple" ? "App Store" : "Google Play";
+  const store = os === "apple" ? "App Store" : "Google Play";
   return (
-    <a href={STORE === "apple" ? s.apple : s.google} target="_blank" rel="noopener noreferrer" onClick={() => track("app_store_" + STORE)} className="ge-link font-bold">
+    <a href={os === "apple" ? s.apple : s.google} target="_blank" rel="noopener noreferrer" onClick={() => track("app_store_" + os)} className="ge-link font-bold">
       {name}<span className="sr-only"> ({L.t("a11y.openIn", { store })})</span><Icon n="ext" className="ml-0.5 inline-block h-[0.85em] w-[0.85em] align-[-0.05em]" />
     </a>
   );
@@ -237,10 +271,11 @@ function PhoneMock({ g, b, p, gk, screen, family, photo }) {
 /* Botões das duas lojas: a do sistema detetado primeiro e em destaque */
 function StoreButtons({ app, size = "md" }) {
   const L = useL();
+  const os = useStore();
   const s = storeLinks(app, L.info.hl, L.info.cc);
   if (!s) return null;
   const items = [["google", "Google Play", <GPlay key="g" />], ["apple", "App Store", <Apple key="a" />]];
-  if (STORE === "apple") items.reverse();
+  if (os === "apple") items.reverse();
   return (
     <div className="ge-store-row">
       {items.map(([id, label, ic], i) => (
@@ -256,7 +291,7 @@ const Callout = ({ tone = "tip", title, icon, children }) => (
   <aside className={cx("flex gap-3.5 rounded-[var(--r-m)] border p-4 sm:p-5", tone === "power" ? "border-[#CFC9EA] bg-[#F3F1FB]" : tone === "warn" ? "border-[#F2DDB0] bg-[color:var(--ge-amber-bg)]" : "border-[#BDEBD8] bg-[color:var(--ge-mint)]")}>
     <span className={cx("flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white", tone === "power" ? "text-[color:var(--ge-blue)]" : tone === "warn" ? "text-[color:var(--ge-warning)]" : "text-[color:var(--ge-success)]")}><Icon n={icon} /></span>
     <div className="min-w-0 flex-1">
-      <h4 className="font-black leading-tight text-[color:var(--ge-ink)]">{title}</h4>
+      <h3 className="font-black leading-tight text-[color:var(--ge-ink)]">{title}</h3>
       <div className="mt-1 space-y-2 text-[0.98rem] leading-relaxed text-[#3A3648]">{children}</div>
     </div>
   </aside>
@@ -505,9 +540,9 @@ function BrandPicker({ b, f, onBrand, onModel, onOther }) {
   const [all, setAll] = useState(false);
   const top = TOP.map(n => BRANDS.find(x => x.name === n)).filter(Boolean).slice(0, 10);
   const chip = (x, on, onClick) => (
-    <button key={x.name} type="button" aria-pressed={on} aria-label={on ? x.name + ". " + L.t("pick.clear") : x.name} onClick={onClick} title={on ? L.t("pick.clear") : undefined} className="ge-brand-chip ge-focus">
+    <RouteLink key={x.name} href={on ? BASE : brandPath(x.name)} onNav={onClick} aria-current={on ? "page" : undefined} aria-label={on ? x.name + ". " + L.t("pick.clear") : undefined} title={on ? L.t("pick.clear") : undefined} className="ge-brand-chip ge-focus">
       <BrandLogo b={x} size="xs" /><span className="ge-brand-chip-l">{x.name}</span>
-    </button>
+    </RouteLink>
   );
   return (
     <div className="mt-4">
@@ -517,9 +552,9 @@ function BrandPicker({ b, f, onBrand, onModel, onOther }) {
           <p id="famLbl" className="mb-2.5 flex items-center gap-2 font-bold text-[color:var(--ge-ink)]">{L.t("pick.model", { brand: b.name })}</p>
           <div role="group" aria-labelledby="famLbl" className="ge-chip-grid ge-chip-grid--models">
             {b.families.map((x, i) => (
-              <button key={x.name} type="button" aria-pressed={f === x} onClick={() => onModel(i)} className="ge-model-chip ge-focus">
+              <RouteLink key={x.name} href={f === x ? brandPath(b.name) : modelPath(b.name, i)} onNav={() => onModel(i)} aria-current={f === x ? "true" : undefined} className="ge-model-chip ge-focus">
                 <span className="model-chip-label">{famName(L, b, x)}</span>{x.old && <span className="model-chip-note">· {L.t("pick.old")}</span>}
-              </button>
+              </RouteLink>
             ))}
           </div>
         </div>
@@ -536,9 +571,9 @@ function BrandPicker({ b, f, onBrand, onModel, onOther }) {
             <div id="allBrands" className="ge-in mt-3 rounded-2xl border border-[color:var(--ge-line-soft)] bg-white p-2">
               <ul className="grid max-h-[320px] grid-cols-2 gap-1 overflow-y-auto overscroll-contain sm:grid-cols-3 lg:grid-cols-4" aria-label={L.t("pick.allBrandsLabel")}>
                 {BRANDS.map(x => (
-                  <li key={x.name}><button type="button" onClick={() => { onBrand(x.name); setAll(false); }} aria-pressed={false}
+                  <li key={x.name}><RouteLink href={brandPath(x.name)} onNav={() => { onBrand(x.name); setAll(false); }}
                     className="ge-brand-list-item ge-focus">
-                    <BrandLogo b={x} size="xs" /><span className="truncate">{x.name}</span></button></li>
+                    <BrandLogo b={x} size="xs" /><span className="truncate">{x.name}</span></RouteLink></li>
                 ))}
                 <li><button type="button" onClick={() => { onOther(true); setAll(false); }} className="ge-brand-list-item ge-focus"><BrandLogo b={OTHER} size="xs" /><span className="truncate">{L.t("other.short")}</span></button></li>
               </ul>
@@ -571,16 +606,23 @@ function VazioPanel({ cyc, setCyc, p }) {
     <section aria-labelledby="tvz" className="rounded-[var(--r-m)] border border-[#BDEBD8] bg-[color:var(--ge-mint)] p-4 sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <h2 id="tvz" className="text-sm font-bold uppercase tracking-[.08em] text-[color:var(--ge-success)]">{L.t("vz.title")}</h2>
+          <h3 id="tvz" className="text-sm font-bold uppercase tracking-[.08em] text-[color:var(--ge-success)]">{L.t("vz.title")}</h3>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[1.6rem] font-black leading-tight tabular-nums text-[color:var(--ge-ink)]" aria-live="polite">
             <span className="whitespace-nowrap"><Moon className="mr-1.5 inline-block h-6 w-6 align-[-0.12em]" />{p.s} → {p.e}</span>
-            <span className="text-base font-semibold text-[color:var(--ge-muted)]">{L.t(cyc === "semanal" ? "vz.weekdays" : "vz.every")}</span>
+            <span className="text-base font-semibold text-[color:var(--ge-muted)]">{L.t(cyc === "semanal" ? "vz.weekdays" : "vz.every")} · {L.t("vz.cheaper")}</span>
+          </p>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[1.05rem] font-bold tabular-nums text-[color:var(--ge-ink)]">
+            <span className="whitespace-nowrap"><Sun className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" />{rows.fv[0][1][0]}</span>
+            <span className="text-[0.95rem] font-semibold text-[color:var(--ge-muted)]">{L.t("fv.word")} · {L.t("fv.dearer")}</span>
           </p>
         </div>
-        <div role="radiogroup" aria-label={L.t("vz.cycleLabel")} onKeyDown={onKey} className="grid grid-cols-2 rounded-full bg-white p-1 shadow-[var(--sh-1)] lg:w-[340px]">
-          {[["diario", "vz.daily"], ["semanal", "vz.weekly"]].map(([val, k]) => (
+        <div role="radiogroup" aria-label={L.t("vz.cycleLabel")} onKeyDown={onKey} className="grid grid-cols-2 gap-1 rounded-[1.25rem] bg-white p-1 shadow-[var(--sh-1)] lg:w-[400px] lg:flex-none">
+          {[["diario", "vz.daily", "vz.dailyTech"], ["semanal", "vz.weekly", "vz.weeklyTech"]].map(([val, k, tech]) => (
             <button key={val} ref={el => { radios.current[val] = el; }} type="button" role="radio" aria-checked={cyc === val} tabIndex={cyc === val ? 0 : -1} onClick={() => setCyc(val)}
-              className={cx("ge-focus min-h-[44px] rounded-full px-3 text-[0.95rem] font-bold motion-safe:transition-colors", cyc === val ? "bg-[color:var(--ge-ink)] text-white" : "text-[color:var(--ge-ink)] hover:bg-[color:var(--ge-soft)]")}>{L.t(k)}</button>
+              className={cx("ge-focus flex min-h-[52px] flex-col items-center justify-center rounded-2xl px-2.5 py-1.5 text-center leading-tight motion-safe:transition-colors", cyc === val ? "bg-[color:var(--ge-ink)] text-white" : "text-[color:var(--ge-ink)] hover:bg-[color:var(--ge-soft)]")}>
+              <span className="text-[0.95rem] font-bold">{L.t(k)}</span>
+              <span className={cx("mt-0.5 text-[0.78rem] font-semibold", cyc === val ? "text-white/85" : "text-[color:var(--ge-muted)]")}>{L.t(tech)}</span>
+            </button>
           ))}
         </div>
       </div>
@@ -595,7 +637,7 @@ function VazioPanel({ cyc, setCyc, p }) {
               <div key={kind} className="rounded-2xl bg-white p-4">
                 <p className={cx("font-black", kind === "vz" ? "text-[color:var(--ge-success)]" : "text-[color:var(--ge-ink)]")}>
                   {kind === "vz" ? <Vz>{L.t("vz.cap")}</Vz> : <Fv>{L.t("fv.cap")}</Fv>}
-                  {kind === "vz" && cyc === "semanal" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t(summer ? "vz.summer" : "vz.winter")}</span>}
+                  {kind === "vz" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("vz.cheaper")}{cyc === "semanal" && " · " + L.t(summer ? "vz.summer" : "vz.winter")}</span>}
                   {kind === "fv" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("fv.dearer")}</span>}
                 </p>
                 <ul className="mt-2 space-y-2">
@@ -610,7 +652,7 @@ function VazioPanel({ cyc, setCyc, p }) {
             ))}
           </div>
           <Callout tone="warn" icon="info" title={L.t("vz.2027.title")}>
-            <p><Tx k={cyc === "diario" ? "vz.2027.daily" : "vz.2027.weekly"} vars={{ t: <Time>{cyc === "diario" ? "22:30 → 08:00" : "00:30 → 07:00"}</Time> }} /> <A href={ERSE_2027}>{L.t("vz.2027.src")}</A></p>
+            <p><Tx k={cyc === "diario" ? "vz.2027.daily" : "vz.2027.weekly"} /> <A href={ERSE_2027}>{L.t("vz.2027.src")}</A></p>
           </Callout>
         </div>
       )}
@@ -638,23 +680,25 @@ function FlowProgress({ view }) {
   );
 }
 
-function VehicleTag({ b, f, photo }) {
+/* Carro escolhido + pergunta da página (H1 único por URL) */
+function VehicleTag({ b, f, photo, family }) {
   const L = useL();
+  const title = b.other ? L.t("other.title") : L.t("seo.h1Model", { car: seoModel(b.name, family) || b.name + " " + famName(L, b, f) });
   return (
-    <div className="flex min-w-0 items-center gap-2.5 text-sm font-bold text-[color:var(--ge-muted)]">
+    <div className="flex min-w-0 items-center gap-2.5">
       <BrandLogo b={b} size="xs" />
       {photo && <CarPhoto photo={photo} alt="" className="h-9 w-[58px] flex-none rounded-lg object-contain" />}
-      <span className="min-w-0 break-words">{b.other ? L.t("other.title") : b.name + " " + famName(L, b, f)}</span>
+      <h1 className="ge-page-q min-w-0 break-words">{title}</h1>
     </div>
   );
 }
 
-function AppDetails({ label, icon, children, defaultOpen = false, className }) {
+function AppDetails({ label, icon, children, defaultOpen = false, className, heading = false, id }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <details open={open} onToggle={e => setOpen(e.currentTarget.open)} className={cx("group rounded-2xl border border-[color:var(--ge-line-soft)] bg-white", className)}>
+    <details id={id} open={open} onToggle={e => setOpen(e.currentTarget.open)} className={cx("group rounded-2xl border border-[color:var(--ge-line-soft)] bg-white", className)}>
       <summary className="ge-focus flex min-h-[48px] cursor-pointer list-none items-center gap-2.5 rounded-2xl px-3.5 py-1.5 font-bold leading-snug sm:px-4 [&::-webkit-details-marker]:hidden">
-        <Icon n={icon} className="h-5 w-5 flex-none text-[color:var(--ge-blue)]" /><span className="min-w-0 flex-1">{label}</span><Icon n="chevD" className="h-5 w-5 flex-none motion-safe:transition-transform group-open:rotate-180" />
+        <Icon n={icon} className="h-5 w-5 flex-none text-[color:var(--ge-blue)]" />{heading ? <h2 className="min-w-0 flex-1 text-base">{label}</h2> : <span className="min-w-0 flex-1">{label}</span>}<Icon n="chevD" className="h-5 w-5 flex-none motion-safe:transition-transform group-open:rotate-180" />
       </summary>
       <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">{children}</div>
     </details>
@@ -678,17 +722,14 @@ function ChargingAnswers({ lang, onChange }) {
         <A href={TARIFF_URL}>{L.t("seo.tariff")}</A>
       </div>
       <nav aria-label={L.t("seo.languages")} className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-[color:var(--ge-line-soft)] pt-2 text-sm">
-        {LANGS.map(l => <a key={l.code} href={langPath(l.code)} hrefLang={l.code === "pt" ? "pt-PT" : l.code} lang={l.html} aria-current={l.code === lang ? "page" : undefined}
-          className="ge-link ge-focus inline-flex min-h-[44px] items-center" onClick={e => {
-            if (e.button || e.metaKey || e.altKey || e.shiftKey || e.ctrlKey) return;
-            e.preventDefault(); if (l.code !== lang) onChange(l.code);
-          }}>{l.name}</a>)}
+        {LANGS.map(l => <button key={l.code} type="button" lang={l.html} aria-pressed={l.code === lang}
+          className="ge-link ge-focus inline-flex min-h-[44px] items-center" onClick={() => { if (l.code !== lang) onChange(l.code); }}>{l.name}</button>)}
       </nav>
     </AppDetails>
   );
 }
 
-function Guide({ G, b, f, p, cyc, cur, n, screen, photo, go, editSchedule, titleRef }) {
+function Guide({ G, b, f, family, p, cyc, cur, n, screen, photo, go, editSchedule, titleRef }) {
   const L = useL();
   const { gk, g } = G;
   const k0 = g.screens[(g.nb || g.screens.length) - 1].k || g.k || "app";
@@ -700,8 +741,8 @@ function Guide({ G, b, f, p, cyc, cur, n, screen, photo, go, editSchedule, title
   return (
     <section className="ge-guide-layout" aria-labelledby="active-title">
       <div className="min-w-0">
-        <VehicleTag {...{ b, f, photo }} />
-        <h1 ref={titleRef} id="active-title" tabIndex={-1} aria-describedby="active-instruction" className="ge-screen-heading mt-1">{progress}</h1>
+        <VehicleTag {...{ b, f, photo, family }} />
+        <h2 ref={titleRef} id="active-title" tabIndex={-1} aria-describedby="active-instruction" className="ge-screen-heading mt-2">{progress}</h2>
         <div className="ge-step-progress mt-3" role="progressbar" aria-label={L.t("step.progress")} aria-valuemin={1} aria-valuemax={n} aria-valuenow={cur + 1} aria-valuetext={progress}>
           <span style={{ width: ((cur + 1) / n * 100) + "%" }} />
         </div>
@@ -737,6 +778,84 @@ function Guide({ G, b, f, p, cyc, cur, n, screen, photo, go, editSchedule, title
         </AppDetails>
       </div>
     </section>
+  );
+}
+
+/* ===================== Conteúdo por página (visível e indexável) ===================== */
+function whereText(L, b, G) {
+  const g = G.g, k0 = g.screens[(g.nb || g.screens.length) - 1].k || g.k || "app";
+  if (k0 === "car") return L.t("guide.whereCar");
+  if (k0 === "wb") return L.t("guide.whereWb");
+  return b.app ? L.t("answer.inApp", { app: b.app }) : L.t("answer.inBrandApp");
+}
+/* Resposta direta (2 frases) no topo da página do modelo */
+function ModelAnswer({ b, f, family, G }) {
+  const L = useL();
+  const car = seoModel(b.name, family) || b.name + " " + famName(L, b, f);
+  return (
+    <p className="ge-answer mt-3 max-w-[66ch]">
+      <Tx k="answer.model" vars={{ car: <b className="font-bold">{car}</b>, where: whereText(L, b, G), n: G.g.steps.length }} />{" "}
+      <Tx k="answer.hours" vars={{ s: <Time>{CYC.diario[0]}</Time>, e: <Time>{CYC.diario[1]}</Time>, ws: <Time>{CYC.semanal[0]}</Time>, we: <Time>{CYC.semanal[1]}</Time> }} />
+    </p>
+  );
+}
+/* Todos os passos numa lista (fechada por defeito): resumo rápido e conteúdo completo sem JavaScript */
+function AllSteps({ G, b, p, onOpen }) {
+  const L = useL();
+  const n = G.g.steps.length;
+  return (
+    <AppDetails heading id="passos" icon="list" label={L.t("steps.title", { n, where: whereText(L, b, G) })} className="mt-4">
+      <ol className="space-y-3">
+        {G.g.steps.map((t, i) => (
+          <li key={i} id={"passo-" + (i + 1)} className="flex gap-3">
+            <span aria-hidden="true" className="ge-step-num">{i + 1}</span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[color:var(--ge-muted)]">{L.t("step.of", { i: i + 1, n })}</h3>
+              <p className="leading-relaxed"><Rich text={t} b={b} p={p} /></p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="ge-btn ge-btn--ghost mt-4" onClick={onOpen}>{L.t("steps.withScreens")}<Icon n="chevR" /></button>
+    </AppDetails>
+  );
+}
+/* Ligações para os outros modelos da mesma marca */
+function OtherModels({ b, family, onModel }) {
+  const L = useL();
+  if (b.other || b.families.length < 2) return null;
+  return (
+    <nav aria-labelledby="outros-modelos" className="mt-6 print:hidden">
+      <h2 id="outros-modelos" className="text-sm font-bold uppercase tracking-[.08em] text-[color:var(--ge-ink)]">{L.t("models.others", { brand: b.name })}</h2>
+      <ul className="mt-1 flex flex-wrap gap-x-4">
+        {b.families.map((x, i) => i === family ? null : (
+          <li key={x.name}><RouteLink href={modelPath(b.name, i)} onNav={() => onModel(i)} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{b.name} {famName(L, b, x)}</RouteLink></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+/* Página da marca: onde se programa e onde descarregar a app */
+function BrandApp({ b }) {
+  const L = useL();
+  return (
+    <section aria-labelledby="app-marca" className="ge-card mt-4 p-4 sm:p-5">
+      <h2 id="app-marca" className="text-lg font-black leading-tight">{b.app ? L.t("brand.appTitle", { app: b.app }) : L.t("brand.carTitle", { brand: b.name })}</h2>
+      <p className="mt-1.5 leading-relaxed text-[color:var(--ge-muted)]">{b.app ? <Tx k="brand.appText" vars={{ brand: b.name, app: <AppName name={b.app} /> }} /> : <Tx k="brand.carText" vars={{ brand: b.name }} />}</p>
+      {b.app && <div className="mt-3"><StoreButtons app={b.app} size="sm" /></div>}
+    </section>
+  );
+}
+/* Índice A–Z: todas as marcas com ligação própria */
+function BrandIndex({ onBrand }) {
+  const L = useL();
+  const list = useMemo(() => [...BRANDS].sort((x, y) => x.name.localeCompare(y.name, "pt")), []);
+  return (
+    <AppDetails heading icon="list" label={L.t("index.title", { n: BRANDS.length })} className="mt-4">
+      <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+        {list.map(x => <li key={x.name}><RouteLink href={brandPath(x.name)} onNav={() => onBrand(x.name)} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{x.name}</RouteLink></li>)}
+      </ul>
+    </AppDetails>
   );
 }
 
@@ -780,7 +899,7 @@ function Done({ p, share, restart, titleRef }) {
   const L = useL();
   return (
     <div className="ge-in mt-3 rounded-2xl border-2 border-[color:var(--ge-green)] bg-[color:var(--ge-mint)] p-4 sm:p-6">
-      <h1 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading flex items-center gap-2.5 text-[color:var(--ge-success)]"><span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[color:var(--ge-green)] text-[color:var(--ge-ink)]"><Icon n="check" className="h-4 w-4" /></span>{L.t("done.title")}</h1>
+      <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading flex items-center gap-2.5 text-[color:var(--ge-success)]"><span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[color:var(--ge-green)] text-[color:var(--ge-ink)]"><Icon n="check" className="h-4 w-4" /></span>{L.t("done.title")}</h2>
       <p className="mt-2"><Tx k="done.check" vars={{ t: <Time>{p.s}</Time> }} /></p>
       <p className="mt-1 text-[color:var(--ge-muted)]">{L.t("done.ifNot")}</p>
       <ShareGuide {...share} />
@@ -930,7 +1049,8 @@ transition:border-color var(--dur-2) var(--ease),background-color var(--dur-2) v
 .ge-brand-chip:hover{transform:translateY(-2px);border-color:#B9B2C8;box-shadow:var(--sh-2)}
 .ge-brand-chip:active{transform:translateY(0);box-shadow:var(--sh-1)}
 .ge-brand-chip{position:relative}
-.ge-brand-chip[aria-pressed=true]{border-color:var(--ge-success);background:var(--ge-mint);box-shadow:inset 0 0 0 1px var(--ge-success),var(--sh-1)}
+a.ge-brand-chip,a.ge-model-chip,a.ge-brand-list-item{text-decoration:none}
+.ge-brand-chip[aria-current]{border-color:var(--ge-success);background:var(--ge-mint);box-shadow:inset 0 0 0 1px var(--ge-success),var(--sh-1)}
 .ge-model-chip{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-width:76px;min-height:48px;max-width:100%;padding:.55rem .95rem;border-radius:14px;border:1px solid var(--ge-line);background:#fff;color:var(--ge-ink);font-weight:650;font-size:.98rem;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--dur-1) var(--ease),border-color var(--dur-2) var(--ease),background-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease)}
 .ge-model-chip .model-chip-label{min-width:0;text-align:center}
 .ge-brand-chip-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -950,7 +1070,7 @@ transition:border-color var(--dur-2) var(--ease),background-color var(--dur-2) v
 }
 .ge-model-chip .model-chip-note{font-size:.72rem;font-weight:600;color:var(--ge-muted)}
 .ge-model-chip:hover{transform:translateY(-1px);border-color:#B9B2C8;box-shadow:var(--sh-1)}
-.ge-model-chip[aria-pressed=true]{border-color:var(--ge-success);background:var(--ge-mint);box-shadow:inset 0 0 0 1px var(--ge-success)}
+.ge-model-chip[aria-current]{border-color:var(--ge-success);background:var(--ge-mint);box-shadow:inset 0 0 0 1px var(--ge-success)}
 
 .ge-in{animation:geIn var(--dur-2) var(--ease-out) both}
 @keyframes geIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -966,6 +1086,19 @@ transition:border-color var(--dur-2) var(--ease),background-color var(--dur-2) v
 .ge-vehicle-layout{display:grid;gap:clamp(.85rem,3vw,2.5rem)}
 .ge-screen-heading{font-size:var(--fs-h2);font-weight:900;line-height:1.12;overflow-wrap:anywhere}
 .ge-screen-heading:focus{outline:none}
+.ge-crumbs-wrap{padding-top:.75rem}
+.ge-crumbs-wrap+.ge-vehicle-layout,.ge-crumbs-wrap+.ge-flow-content{padding-top:clamp(.75rem,2vw,1.75rem)}
+.ge-page-q{font-size:1.0625rem;font-weight:800;line-height:1.25;color:var(--ge-blue)}
+@media (min-width:640px){.ge-page-q{font-size:1.1875rem}}
+.ge-answer{font-size:1.02rem;line-height:1.6;color:var(--ge-ink)}
+.ge-step-num{display:flex;flex:none;align-items:center;justify-content:center;height:1.75rem;width:1.75rem;border-radius:999px;background:var(--ge-green);color:var(--ge-ink);font-weight:900;font-size:.9rem}
+.ge-crumbs ol{display:flex;align-items:center;gap:.4rem;min-width:0;font-size:.8125rem;line-height:1.2;color:var(--ge-ink);white-space:nowrap}
+.ge-crumbs li{display:flex;align-items:center;gap:.4rem;min-width:0}
+.ge-crumbs li+li::before{content:"›";opacity:.7}
+.ge-crumbs li:last-child{overflow:hidden}
+.ge-crumbs li:last-child span{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.ge-crumbs a{display:inline-flex;min-height:24px;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:639px){.ge-crumbs li.is-ext{display:none}.ge-crumbs li.is-ext+li::before{content:none}}
 .ge-flow-header .ge-flow-join{padding-inline:clamp(.55rem,2vw,1.25rem);min-width:44px;white-space:normal;text-align:center;overflow-wrap:anywhere}
 .ge-flow-header [role=listbox]{max-width:min(14rem,calc(100vw - 2rem))}
 .ge-flow-progress{background:#fff;border-bottom:1px solid var(--ge-line-soft)}
@@ -1002,25 +1135,35 @@ html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom));overflow-an
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.ge *,.ge *::before,.ge *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{.ge header,.ge nav{position:static!important}}`;
+const UI_CSS = DEVICE_CSS + PAGE_CSS;
 
 /* ===================== Página ===================== */
-export default function GuiaCarregamento({ initialLang = "pt", initialDict = null, ptDict = null, loadDict = null }) {
+/* Estado inicial a partir do caminho (igual no servidor e no navegador, para hidratar sem diferenças) */
+const startNav = path => navFromPath(path) || INITIAL;
+const routed = () => { try { return window.location.pathname.startsWith(BASE); } catch (e) { return false; } };
+
+export default function GuiaCarregamento({ initialLang = "pt", initialDict = null, ptDict = null, loadDict = null, initialPath = null }) {
   const [lang, setLang] = useState(initialLang);
   const [dict, setDict] = useState(initialDict || ptDict);
   const L = useMemo(() => makeI18n(lang, dict, ptDict), [lang, dict, ptDict]);
   const langRequest = useRef(0);
-  const changeLang = code => {
+  const changeLang = (code, { auto = false } = {}) => {
     const request = ++langRequest.current;
-    const apply = d => { if (request !== langRequest.current) return; setDict(d); setLang(code); persistLang(code); track("idioma", { idioma: code }); };
+    const apply = d => { if (request !== langRequest.current) return; setDict(d); setLang(code); persistLang(code, { store: !auto }); if (!auto) track("idioma", { idioma: code }); };
     if (code === "pt" && ptDict) return apply(ptDict);
     if (loadDict) Promise.resolve(loadDict(code)).then(apply).catch(() => { });
   };
   const [suggestedLanguage, setSuggestedLanguage] = useState(null);
   useEffect(() => { setSuggestedLanguage(preferredLanguage()); }, [lang]);
-  useEffect(() => { persistLang(lang, { store: false }); syncPageMetadata(lang, L.t); }, [lang, L]);
+  useEffect(() => { persistLang(lang, { store: false }); }, [lang]);
+  // A página chega em português; ?lang=xx ou a escolha guardada mudam o idioma depois de arrancar.
+  useEffect(() => {
+    const want = langFromQuery(window.location.search) || savedLang();
+    if (want && want !== initialLang) changeLang(want, { auto: true });
+  }, []);
 
-  // The server and first browser render match; restore shareable vehicle/cycle links after hydration.
-  const [nav, setNav] = useState(INITIAL);
+  // Servidor e navegador partem do mesmo caminho; o ciclo, o ecrã e o passo vivem no histórico.
+  const [nav, setNav] = useState(() => startNav(initialPath ?? (typeof window !== "undefined" ? window.location.pathname : BASE)));
   const [navHydrated, setNavHydrated] = useState(false);
   const { view, brand: brandName, family: famIdx, cycle: cyc, step: cur } = nav;
   const [copied, setCopied] = useState(false);
@@ -1041,21 +1184,29 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   }
   function writeNav(next, method, locale = lang) {
     try {
-      const u = localizeURL(new URL(window.location.href), locale);
-      u.hash = toHash(next);
+      const u = new URL(window.location.href);
+      if (routed()) { u.pathname = pathFor(next); u.hash = hashFor(next); }
+      if (locale === "pt") u.searchParams.delete("lang"); else u.searchParams.set("lang", locale);
       history[method]({ ...history.state, geChargingNav: next }, "", u.pathname + u.search + u.hash);
     } catch (e) { /* A navegação interna funciona mesmo sem acesso ao URL. */ }
   }
+  /* Estado guardado no histórico, ligações antigas (#marca=…, #outra-marca) e âncoras de passo (#passo-2) */
+  function navFromLocation(saved) {
+    const path = window.location.pathname, hash = window.location.hash;
+    if (saved && (!routed() || (pathFor(saved) === path && hashFor(saved) === (hash === OTHER_HASH ? hash : "")))) return saved;
+    const legacy = /^#(marca=|outra-marca$)/.test(hash) ? fromHash(hash) : null;
+    if (legacy) return legacy;
+    const here = startNav(path);
+    const step = /^#passo-(\d+)$/.exec(hash);
+    return step && here.family >= 0 ? transition(here, { type: "step", step: +step[1] - 1 }) : here;
+  }
   useEffect(() => {
-    const saved = window.history.state?.geChargingNav;
-    const initial = saved && toHash(saved) === window.location.hash ? saved : fromHash(window.location.hash);
-    setNav(initial); setNavHydrated(true);
+    const initial = navFromLocation(window.history.state?.geChargingNav);
+    if (initial !== nav) { focusPending.current = initial.view !== nav.view || initial.brand !== nav.brand; setNav(initial); }
+    setNavHydrated(true);
     const prevRestoration = history.scrollRestoration;
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    const onPop = e => {
-      const next = e.state?.geChargingNav || fromHash(window.location.hash);
-      focusPending.current = true; setNav({ ...next });
-    };
+    const onPop = e => { focusPending.current = true; setNav({ ...navFromLocation(e.state?.geChargingNav) }); };
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
@@ -1063,10 +1214,12 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
       clearTimeout(liveTimer.current); clearTimeout(copyTimer.current);
     };
   }, []);
-  // A língua escolhida aplica-se mesmo quando se usa Anterior do navegador.
+  // Mantém o URL (caminho, idioma) e o histórico alinhados com o ecrã atual.
   useEffect(() => {
     if (navHydrated) writeNav(nav, "replaceState");
   }, [nav, lang, navHydrated]);
+  const pagePath = pathFor(nav);
+  useEffect(() => { if (navHydrated) syncPageMetadata(nav); }, [pagePath, navHydrated]);
   useLayoutEffect(() => {
     if (!focusPending.current) return;
     focusPending.current = false;
@@ -1098,9 +1251,12 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
     if (e.key === "ArrowLeft" && cur > 0) { e.preventDefault(); go(cur - 1); }
     if (e.key === "ArrowRight" && cur < n - 1) { e.preventDefault(); go(cur + 1); }
   }
+  /* Ligação para partilhar: URL limpo da página do modelo (com ?lang= se não for português) */
   const linkUrl = () => {
-    const u = localizeURL(new URL(window.location.href), lang);
-    u.hash = toHash(nav);
+    const u = new URL(window.location.href);
+    if (routed()) u.pathname = pathFor(nav);
+    u.search = lang === "pt" ? "" : "?lang=" + lang;
+    u.hash = routed() ? hashFor(nav) : "";
     return u.href;
   };
   function copyLink() {
@@ -1117,6 +1273,11 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   }
 
   const selecting = view === "vehicle" || view === "models" || !G;
+  const page = pageOf(nav);
+  const pageH1 = page.type === "brand" ? L.t("seo.h1Brand", { car: seoBrand(page.b.name) }) : L.t("seo.h1Home");
+  const toHome = () => move({ type: "clear" });
+  const toBrand = () => move({ type: "vehicle" });
+  const otherModel = i => move({ type: "brand", brand: b.name, family: i });
   const last = cur === n - 1;
   const actions = view === "schedule" ? {
     back: L.t("flow.backVehicle"), forward: L.t(cur > 0 ? "flow.resumeGuide" : "flow.openGuide"), onBack: changeCar,
@@ -1128,9 +1289,10 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   } : null;
 
   return (
-    <I18n.Provider value={L}>
+    <I18n.Provider value={L}><Hydrated.Provider value={navHydrated}>
       <div className="ge ge-flow-shell" lang={L.info.html}>
-        <style>{DEVICE_CSS + PAGE_CSS}</style>
+        {/* No site publicado, o pré-render passa estes estilos para um ficheiro CSS partilhado (fica em cache) */}
+        <style id="ge-ui-css" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: UI_CSS }} />
         <a href="#active-title" onClick={e => { e.preventDefault(); titleRef.current?.focus(); }} className="sr-only z-[60] rounded-full bg-white px-4 py-2 font-bold text-[color:var(--ge-blue)] focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{L.t("a11y.skip")}</a>
 
         <header className="ge-flow-header sticky top-0 z-40 border-b border-[color:var(--ge-line-soft)] bg-white print:static">
@@ -1150,15 +1312,16 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
         <FlowProgress view={view} />
 
         <main id="guia" className="ge-flow-main" onKeyDown={guideKeys}>
+          <div className={cx("ge-flow-width ge-crumbs-wrap", view === "guide" && "max-sm:hidden")}><Crumbs page={page} onHome={toHome} onBrand={toBrand} /></div>
           {selecting ? (
             <section className="ge-flow-width ge-vehicle-layout" aria-labelledby="active-title">
               <div className="ge-vehicle-intro min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[.11em] text-[color:var(--ge-blue)] sm:text-sm">{L.t("hero.kicker", { n: BRANDS.length })}</p>
-                <h1 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-1.5">{view === "models" ? L.t("flow.modelTitle") : <Tx k="hero.title" vars={{ vz: <span className="text-[color:var(--ge-blue)]"><Moon />{L.t("hero.titleVz")}</span> }} plain />}</h1>
+                <h1 className="ge-page-q">{pageH1}</h1>
+                <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-1.5">{view === "models" ? L.t("flow.modelTitle") : <Tx k="hero.title" vars={{ vz: <span className="text-[color:var(--ge-blue)]"><Moon />{L.t("hero.titleVz")}</span> }} plain />}</h2>
                 <p className="mt-2 max-w-[40ch] text-base leading-snug sm:text-lg">{L.t(view === "models" ? "flow.modelSub" : "hero.sub")}</p>
                 {view !== "models" && <>
                   <p className="mt-2 text-sm font-semibold text-[color:var(--ge-ink)]">{L.t("seo.scope")}</p>
-                  {lang === "pt" && suggestedLanguage && suggestedLanguage !== lang && <a href={langPath(suggestedLanguage)} lang={langInfo(suggestedLanguage).html} className="ge-link ge-on-green ge-focus inline-flex min-h-[44px] items-center text-sm">{langInfo(suggestedLanguage).name} <span aria-hidden="true" className="ml-1">→</span></a>}
+                  {lang === "pt" && suggestedLanguage && suggestedLanguage !== lang && <button type="button" onClick={() => changeLang(suggestedLanguage)} lang={langInfo(suggestedLanguage).html} className="ge-link ge-on-green ge-focus inline-flex min-h-[44px] items-center text-sm">{langInfo(suggestedLanguage).name} <span aria-hidden="true" className="ml-1">→</span></button>}
                   <picture className="mt-4 hidden max-w-[390px] lg:block">
                     <source media="(min-width: 1024px)" srcSet={IMG.hero} type="image/webp" />
                     <img src={PIXEL} alt={L.t("hero.imgAlt")} width="727" height="473" fetchPriority="high" decoding="async" className="h-auto w-full object-contain" />
@@ -1171,24 +1334,27 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
                   <BrandPicker b={b && !b.other ? b : null} f={f} onBrand={pickBrand} onModel={family => move({ type: "model", family })} onOther={pickOther} />
                   {view === "models" && f && <button type="button" className="ge-btn ge-btn--green mt-4 w-full" onClick={() => move({ type: "schedule" })}>{L.t("flow.withModel")}<Icon n="chevR" /></button>}
                 </div>
-                {view !== "models" && <><div className="mt-4"><Cost100 /></div><ChargingAnswers lang={lang} onChange={changeLang} /></>}
+                {page.type === "brand" && <BrandApp b={page.b} />}
+                {view !== "models" && <><div className="mt-4"><Cost100 /></div><ChargingAnswers lang={lang} onChange={changeLang} /><BrandIndex onBrand={pickBrand} /></>}
               </div>
             </section>
           ) : view === "schedule" ? (
             <section className="ge-flow-width ge-flow-content" aria-labelledby="active-title">
-              <VehicleTag {...{ b, f, photo }} />
-              <h1 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-1">{L.t("flow.scheduleTitle")}</h1>
-              <p className="mt-2 max-w-[60ch] leading-snug text-[color:var(--ge-muted)]">{L.t("flow.scheduleSub")} {L.t("seo.scope")}</p>
+              <VehicleTag {...{ b, f, photo, family: famIdx }} />
+              {b.other ? <p className="mt-2 max-w-[60ch] leading-snug text-[color:var(--ge-muted)]">{L.t("flow.scheduleSub")} {L.t("seo.scope")}</p> : <ModelAnswer {...{ b, f, family: famIdx, G }} />}
+              <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-4"><Moon />{L.t("flow.scheduleTitle")}</h2>
               <div className="mt-4 sm:mt-5"><VazioPanel cyc={cyc} setCyc={cycle => move({ type: "cycle", cycle })} p={p} /></div>
               {cyc === "semanal" && <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-[color:var(--ge-muted)]"><Tx k="flow.weeklyExample" vars={{ t: <Time>{p.s} → {p.e}</Time> }} /></p>}
+              <AllSteps {...{ G, b, p }} onOpen={() => move({ type: "guide", restart: true })} />
+              <OtherModels b={b} family={famIdx} onModel={otherModel} />
             </section>
           ) : view === "guide" ? (
             <div className="ge-flow-width ge-flow-content">
-              <Guide key={brandName + ":" + famIdx} {...{ G, b, f, p, cyc, cur, n, screen, photo, go, titleRef }} editSchedule={() => move({ type: "schedule" })} />
+              <Guide key={brandName + ":" + famIdx} {...{ G, b, f, family: famIdx, p, cyc, cur, n, screen, photo, go, titleRef }} editSchedule={() => move({ type: "schedule" })} />
             </div>
           ) : (
             <section className="ge-flow-width ge-flow-content" aria-labelledby="active-title">
-              <VehicleTag {...{ b, f, photo }} />
+              <VehicleTag {...{ b, f, photo, family: famIdx }} />
               <Done {...{ p, titleRef }} share={{ linkUrl, carTitle, copyLink, copied }} restart={() => move({ type: "guide", restart: true })} />
               <Feedback key={brandName + ":" + famIdx} gk={G.gk} b={b} f={f} />
               <button type="button" className="ge-btn ge-btn--ghost mt-3" onClick={changeCar}><Icon n="car" />{L.t("hdr.changeCar")}</button>
@@ -1199,6 +1365,6 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
         {!selecting && actions && <FlowActions {...actions} />}
         <div role="status" aria-live="polite" className="sr-only">{msg}</div>
       </div>
-    </I18n.Provider>
+    </Hydrated.Provider></I18n.Provider>
   );
 }
