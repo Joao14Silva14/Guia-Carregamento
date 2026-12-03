@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { BASE } from "../src/base.js";
 import { allRoutes } from "../src/navigation.js";
 import { pageOf, pageText, pageMetadata } from "../src/seo.js";
+import { hoursAt } from "../src/hours.js";
 import { langFromQuery } from "../src/i18n/index.js";
 import { generate } from "../scripts/prerender.mjs";
 
@@ -15,17 +16,22 @@ const excel = JSON.parse(await read("./fixtures/seo-pages.json"));
 const vercel = JSON.parse(await read("../vercel.json"));
 const doc = await read("../index.html");
 
-test("H1, title e description coincidem com o Excel da SIDN nas 420 paginas", () => {
-  const routes = allRoutes();
-  assert.equal(routes.length, Object.keys(excel).length);
-  for (const r of routes) {
-    const e = excel[r.path.slice(BASE.length)];
-    assert.ok(e, r.path);
-    const page = pageOf(r.nav);
-    assert.equal(page.type, e.type);
-    assert.deepEqual(pageText(page), { h1: e.h1, title: e.title, desc: e.desc }, r.path);
-  }
-});
+/* O Excel da SIDN foi escrito com as horas de 2026 (22:00–08:00). A partir de 1 de janeiro de 2027,
+   a descrição dos modelos usa as horas novas de src/hours.js; o resto do texto não muda. */
+for (const [day, label] of [["2026-12-03", "horas de 2026"], ["2027-01-01", "horas de 2027"]]) {
+  test(`H1, title e description coincidem com o Excel da SIDN nas 420 paginas (${label})`, () => {
+    const now = hoursAt(day).diario.join("–");
+    const routes = allRoutes();
+    assert.equal(routes.length, Object.keys(excel).length);
+    for (const r of routes) {
+      const e = excel[r.path.slice(BASE.length)];
+      assert.ok(e, r.path);
+      const page = pageOf(r.nav);
+      assert.equal(page.type, e.type);
+      assert.deepEqual(pageText(page, day), { h1: e.h1, title: e.title, desc: e.desc.replace("22:00–08:00", now) }, r.path);
+    }
+  });
+}
 
 test("dados estruturados: WebPage + BreadcrumbList e HowTo nos modelos", () => {
   const model = allRoutes().find(r => r.path === BASE + "bmw/ix1/");
@@ -79,6 +85,7 @@ test("o gerador publica uma pagina por URL, sitemap, robots e 404", async () => 
       assert.equal((html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1], origin + BASE + p);
       assert.equal((html.match(/hreflang/g) || []).length, 0);
       assert.ok(html.includes('<html lang="pt-PT">'));
+      assert.match(html, /<meta name="ge-hours-date" content="\d{4}-\d{2}-\d{2}">/, "dia das horas de vazio no HTML");
       assert.match(html, /<link rel="stylesheet" href="\/mobilidade-eletrica\/como-carregar\/assets\/guia-ui\.[0-9a-f]{10}\.css">/);
       assert.ok(html.includes('<style id="ge-ui-css"></style>'), "estilos fora do HTML");
       assert.equal(html.includes("electric-love-casa"), p === "", "imagem da casa so na pagina inicial");

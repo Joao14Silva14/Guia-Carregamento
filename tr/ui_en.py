@@ -280,3 +280,20 @@ UI.update({
     "brand.carText": "Choose the model above to see where to set it: on the car's screen or in the brand's app.",
     "index.title": "All brands, A to Z ({n})"
 })
+
+# Horários de vazio datados (Onda A0, 01/01/2027)
+UI.update({
+    "vz.2027.title": "Off-peak hours are changing",
+    "vz.2027.notice": "From 1 January 2027, off-peak hours change. On the daily cycle, off-peak becomes {s} to {e}. On the weekly cycle, on weekdays, it becomes {ws} to {we}. After that date, update the schedule in the car app.",
+    "vz.2027.updatedTitle": "New off-peak hours",
+    "vz.2027.updated": "Schedule updated on 1 January 2027. If the car was set up before then, check the times in the app.",
+    "seo.a2": "On the daily cycle, off-peak runs from {s} to {e} every day. On the weekly cycle, it depends on the day of the week: Monday to Friday, from {ws} to {we}; {sat}; on Sunday, the whole day is off-peak. Always check the tariff cycle on the bill or in the contract.",
+    "seo.sat.seasonal": "on Saturday, the hours differ between summer and winter",
+    "seo.sat.fixed": "on Saturday, the whole day is off-peak except from {ss} to {se}",
+    "seo.q4": "Do off-peak hours change in 2027?",
+    "seo.q4.after": "Did off-peak hours change in 2027?",
+    "seo.a4": "Yes. From 1 January 2027, off-peak on the daily cycle becomes {s} to {e}. On the weekly cycle, on weekdays, it becomes {ws} to {we}; on Saturday, peak runs from {ss} to {se} and the rest of the day is off-peak; on Sunday, the whole day is off-peak. After that date, update the schedule in the car app.",
+    "seo.a4.after": "Yes. Since 1 January 2027, off-peak on the daily cycle runs from {s} to {e}. On the weekly cycle, on weekdays, it runs from {ws} to {we}; on Saturday, peak runs from {ss} to {se} and the rest of the day is off-peak; on Sunday, the whole day is off-peak. If the car was set up before then, check the times in the app."
+})
+for _k in ["vz.2027.daily", "vz.2027.weekly", "vz.2027.src", "src.cycles"]:
+    UI.pop(_k, None)

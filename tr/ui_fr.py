@@ -280,3 +280,20 @@ UI.update({
     "brand.carText": "Choisissez le modèle ci-dessus pour voir où le programmer : sur l'écran de la voiture ou dans l'app de la marque.",
     "index.title": "Toutes les marques, de A à Z ({n})"
 })
+
+# Horários de vazio datados (Onda A0, 01/01/2027)
+UI.update({
+    "vz.2027.title": "Les heures creuses vont changer",
+    "vz.2027.notice": "À partir du 1er janvier 2027, les heures creuses changent. En cycle journalier, elles iront de {s} à {e}. En cycle hebdomadaire, en semaine, elles iront de {ws} à {we}. Après cette date, mettez à jour l’horaire dans l’app de la voiture.",
+    "vz.2027.updatedTitle": "Nouvelles heures creuses",
+    "vz.2027.updated": "Horaire mis à jour le 1er janvier 2027. Si la voiture a été programmée avant, vérifiez les heures dans l’app.",
+    "seo.a2": "En cycle journalier, les heures creuses vont de {s} à {e} tous les jours. En cycle hebdomadaire, elles changent selon le jour : du lundi au vendredi, de {ws} à {we} ; {sat} ; le dimanche, toute la journée est en heures creuses. Vérifiez toujours le cycle de l’offre sur la facture ou le contrat.",
+    "seo.sat.seasonal": "le samedi, l’horaire change entre l’été et l’hiver",
+    "seo.sat.fixed": "le samedi, toute la journée est en heures creuses sauf de {ss} à {se}",
+    "seo.q4": "Les heures creuses changent-elles en 2027 ?",
+    "seo.q4.after": "Les heures creuses ont-elles changé en 2027 ?",
+    "seo.a4": "Oui. À partir du 1er janvier 2027, en cycle journalier, les heures creuses iront de {s} à {e}. En cycle hebdomadaire, en semaine, elles iront de {ws} à {we} ; le samedi, les heures pleines iront de {ss} à {se} et le reste de la journée sera en heures creuses ; le dimanche, toute la journée sera en heures creuses. Après cette date, mettez à jour l’horaire dans l’app de la voiture.",
+    "seo.a4.after": "Oui. Depuis le 1er janvier 2027, en cycle journalier, les heures creuses vont de {s} à {e}. En cycle hebdomadaire, en semaine, elles vont de {ws} à {we} ; le samedi, les heures pleines vont de {ss} à {se} et le reste de la journée est en heures creuses ; le dimanche, toute la journée est en heures creuses. Si la voiture a été programmée avant, vérifiez les heures dans l’app."
+})
+for _k in ["vz.2027.daily", "vz.2027.weekly", "vz.2027.src", "src.cycles"]:
+    UI.pop(_k, None)

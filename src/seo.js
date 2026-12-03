@@ -1,6 +1,6 @@
 import { BRANDS, GUIDES } from "./engine.js";
 import { BASE, SITE_ORIGIN, PARENT_URL } from "./base.js";
-import { CYC } from "./hours.js";
+import { hoursAt, buildDay } from "./hours.js";
 import { INITIAL, seoBrand, seoModel, brandPath, modelPath, pathFor, guideKey } from "./navigation.js";
 
 /* Metadados de cada URL (só em português: os outros idiomas são apenas uma opção na página).
@@ -23,13 +23,14 @@ export function pageOf(nav = INITIAL) {
   return { type: "brand", path, b };
 }
 
-export function pageText(page) {
+export function pageText(page, day = buildDay()) {
   if (page.type === "model") {
+    const h = hoursAt(day);
     const n = seoModel(page.b.name, page.family);
     return {
       h1: `Como carregar o ${n} em casa?`,
       title: `Como carregar o ${n} em casa nas horas de vazio | Goldenergy`,
-      desc: `Passo a passo para o ${n} carregar em casa só nas horas de vazio (${CYC.diario.join("–")} no ciclo diário), ${where(page.b)}.`,
+      desc: `Passo a passo para o ${n} carregar em casa só nas horas de vazio (${h.diario.join("–")} no ciclo diário), ${where(page.b)}.`,
     };
   }
   if (page.type === "brand") {
@@ -47,7 +48,7 @@ export function pageText(page) {
   };
 }
 
-/* Migas de pão: Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
+/* Caminho de navegação (breadcrumbs): Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
 export function crumbs(page) {
   const out = [
     { key: "crumb.home", name: "Início", href: "https://goldenergy.pt/", external: true },
@@ -62,13 +63,14 @@ export function crumbs(page) {
 /* Passos do guia em texto simples (para o HowTo) */
 const plain = (s, b, p) => String(s).replace(/<\/?b>/g, "").replace(/\{app\}/g, b.app || "oficial da " + b.name)
   .replace(/\{inicio\}/g, p[0]).replace(/\{fim\}/g, p[1]);
-export function stepsText(b, family) {
+export function stepsText(b, family, day = buildDay()) {
   const g = GUIDES[guideKey(b.name, family)] || GUIDES.generic;
-  return g.steps.map(s => plain(s, b, CYC.diario));
+  const hours = hoursAt(day).diario;
+  return g.steps.map(s => plain(s, b, hours));
 }
 
-export function pageMetadata(nav, origin = DEFAULT_ORIGIN) {
-  const page = pageOf(nav), txt = pageText(page);
+export function pageMetadata(nav, origin = DEFAULT_ORIGIN, day = buildDay()) {
+  const page = pageOf(nav), txt = pageText(page, day);
   const canonical = origin + page.path;
   const image = origin + BASE + "img/guia-partilha.jpg";
   const id = canonical + "#webpage";
@@ -84,11 +86,11 @@ export function pageMetadata(nav, origin = DEFAULT_ORIGIN) {
     graph.push({
       "@type": "HowTo", "@id": canonical + "#howto", name: txt.h1, description: txt.desc, inLanguage: "pt-PT",
       ...(page.b.app ? { tool: [{ "@type": "HowToTool", name: "App " + page.b.app }] } : {}),
-      step: stepsText(page.b, page.family).map((text, i) => ({ "@type": "HowToStep", position: i + 1, name: `Passo ${i + 1}`, text, url: canonical + "#passo-" + (i + 1) })),
+      step: stepsText(page.b, page.family, day).map((text, i) => ({ "@type": "HowToStep", position: i + 1, name: `Passo ${i + 1}`, text, url: canonical + "#passo-" + (i + 1) })),
     });
   }
   return {
-    ...txt, page, canonical, image, lang: "pt-PT", alt: "Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico",
+    ...txt, page, canonical, image, day, lang: "pt-PT", alt: "Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico",
     schema: { "@context": "https://schema.org", "@graph": graph },
   };
 }

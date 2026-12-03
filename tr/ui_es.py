@@ -280,3 +280,20 @@ UI.update({
     "brand.carText": "Elija el modelo arriba para ver dónde se programa: en la pantalla del coche o en la app de la marca.",
     "index.title": "Todas las marcas, de la A a la Z ({n})"
 })
+
+# Horários de vazio datados (Onda A0, 01/01/2027)
+UI.update({
+    "vz.2027.title": "Las horas valle van a cambiar",
+    "vz.2027.notice": "A partir del 1 de enero de 2027, cambian las horas valle. En el ciclo diario, el periodo valle pasa a ser de {s} a {e}. En el ciclo semanal, en días laborables, pasa a ser de {ws} a {we}. A partir de esa fecha, actualice el horario en la app del coche.",
+    "vz.2027.updatedTitle": "Nuevas horas valle",
+    "vz.2027.updated": "Horario actualizado el 1 de enero de 2027. Si programó el coche antes, compruebe las horas en la app.",
+    "seo.a2": "En el ciclo diario, el periodo valle va de {s} a {e} todos los días. En el ciclo semanal, cambia según el día de la semana: de lunes a viernes, va de {ws} a {we}; {sat}; el domingo, todo el día es valle. Compruebe siempre el ciclo de su tarifa en la factura o en el contrato.",
+    "seo.sat.seasonal": "el sábado, el horario cambia entre verano e invierno",
+    "seo.sat.fixed": "el sábado, todo el día es valle salvo de {ss} a {se}",
+    "seo.q4": "¿Cambian las horas valle en 2027?",
+    "seo.q4.after": "¿Cambiaron las horas valle en 2027?",
+    "seo.a4": "Sí. A partir del 1 de enero de 2027, en el ciclo diario, el periodo valle pasa a ser de {s} a {e}. En el ciclo semanal, en días laborables, pasa a ser de {ws} a {we}; el sábado, el periodo fuera de valle va de {ss} a {se} y el resto del día es valle; el domingo, todo el día es valle. A partir de esa fecha, actualice el horario en la app del coche.",
+    "seo.a4.after": "Sí. Desde el 1 de enero de 2027, en el ciclo diario, el periodo valle va de {s} a {e}. En el ciclo semanal, en días laborables, va de {ws} a {we}; el sábado, el periodo fuera de valle va de {ss} a {se} y el resto del día es valle; el domingo, todo el día es valle. Si programó el coche antes, compruebe las horas en la app."
+})
+for _k in ["vz.2027.daily", "vz.2027.weekly", "vz.2027.src", "src.cycles"]:
+    UI.pop(_k, None)

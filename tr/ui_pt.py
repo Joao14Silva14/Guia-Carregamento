@@ -282,3 +282,20 @@ UI.update({
     "brand.carText": "Escolha o modelo acima para ver onde se programa: no ecrã do carro ou na app da marca.",
     "index.title": "Todas as marcas, de A a Z ({n})"
 })
+
+# Horários de vazio datados (Onda A0, 01/01/2027)
+UI.update({
+    "vz.2027.title": "As horas de vazio vão mudar",
+    "vz.2027.notice": "A partir de 1 de janeiro de 2027, as horas de vazio mudam. No ciclo diário, o vazio passa a ser das {s} às {e}. No ciclo semanal, nos dias úteis, passa a ser das {ws} às {we}. Depois dessa data, atualize o horário na app do carro.",
+    "vz.2027.updatedTitle": "Novas horas de vazio",
+    "vz.2027.updated": "Horário atualizado a 1 de janeiro de 2027. Se programou o carro antes, confirme as horas na app.",
+    "seo.a2": "No ciclo diário, o vazio é das {s} às {e}, todos os dias. No ciclo semanal, o vazio muda com o dia da semana: de segunda a sexta, é das {ws} às {we}; {sat}; ao domingo, é vazio todo o dia. Confirme sempre o ciclo do tarifário na fatura ou no contrato.",
+    "seo.sat.seasonal": "ao sábado, o horário muda entre o verão e o inverno",
+    "seo.sat.fixed": "ao sábado, é vazio exceto das {ss} às {se}",
+    "seo.q4": "As horas de vazio mudam em 2027?",
+    "seo.q4.after": "As horas de vazio mudaram em 2027?",
+    "seo.a4": "Sim. A partir de 1 de janeiro de 2027, no ciclo diário, o vazio passa a ser das {s} às {e}. No ciclo semanal, nos dias úteis, passa a ser das {ws} às {we}; ao sábado, o fora de vazio é das {ss} às {se} e o resto do dia é vazio; ao domingo, todo o dia é vazio. Depois dessa data, atualize o horário na app do carro.",
+    "seo.a4.after": "Sim. Desde 1 de janeiro de 2027, no ciclo diário, o vazio é das {s} às {e}. No ciclo semanal, nos dias úteis, é das {ws} às {we}; ao sábado, o fora de vazio é das {ss} às {se} e o resto do dia é vazio; ao domingo, todo o dia é vazio. Se programou o carro antes, confirme as horas na app."
+})
+for _k in ["vz.2027.daily", "vz.2027.weekly", "vz.2027.src", "src.cycles"]:
+    UI.pop(_k, None)

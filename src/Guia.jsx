@@ -4,7 +4,7 @@ import { LANGS, langInfo, langFromQuery, savedLang, preferredLanguage, persistLa
 import { INITIAL, SECTIONS, OTHER_HASH, fromHash, navFromPath, pathFor, hashFor, brandPath, modelPath, seoBrand, seoModel, transition } from "./navigation.js";
 import { ERSE_URL, TARIFF_URL, FAQ_IDS, syncPageMetadata, pageOf, crumbs } from "./seo.js";
 import { BASE } from "./base.js";
-import { CYC } from "./hours.js";
+import { hoursAt, lisbonDay } from "./hours.js";
 /*
  * Goldenergy · Guia para programar o carregamento do carro elétrico nas horas de vazio — INTERFACE
  * React 18 + Tailwind CSS. Textos em src/i18n/*.json (PT é a fonte). Dados e maquetas em src/engine.js.
@@ -28,7 +28,6 @@ const OFFER = {
 };
 const IMG = { hero: BASE + "img/electric-love-casa.webp" };
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-const ERSE_2027 = "https://www.erse.pt/media/3eec14ln/cp137_fecho_ersexplica_pr_horarios.pdf";
 const USE_UTM = false;
 const utm = (url, content) => !USE_UTM ? url : url + (url.includes("?") ? "&" : "?") + "utm_source=guia-carregamento&utm_medium=referral&utm_campaign=carregar-em-casa&utm_content=" + content;
 const track = (id, extra) => { try { (window.dataLayer = window.dataLayer || []).push({ event: "cta_click", cta_id: id, ...(extra || {}) }); } catch (e) { } };
@@ -39,8 +38,6 @@ const REMOTE = REMOTE_IMAGES === "auto"
   : !!REMOTE_IMAGES;
 const OTHER = { name: "__other", guide: "generic", app: "", families: [], other: true };
 const cx = (...a) => a.filter(Boolean).join(" ");
-const lastSunday = (y, m) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - d.getDay()); return d; };
-const isSummer = (d = new Date()) => { const y = d.getFullYear(); return d >= lastSunday(y, 2) && d < lastSunday(y, 9); };
 const BRAND_HUE = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const famLabel = (b, f) => (b.name === "Smart" && /^\d$/.test(f.name) ? "#" + f.name : f.name);
 function guideFor(b, f) { if (!b) return null; const gk = (f && f.guide) || b.guide; return { gk, g: GUIDES[gk] || GUIDES.generic }; }
@@ -75,6 +72,9 @@ const I18n = React.createContext(null);
 const useL = () => React.useContext(I18n);
 /* Só depois de arrancar no navegador se usa o que depende do aparelho (loja da app), para o HTML do servidor coincidir */
 const Hydrated = React.createContext(false);
+/* Horas de vazio em vigor (src/hours.js): muda sozinho a 1 de janeiro de 2027 */
+const Hours = React.createContext(hoursAt());
+const useHours = () => React.useContext(Hours);
 const useStore = () => (React.useContext(Hydrated) ? STORE : "google");
 /* Texto com <b>…</b> e {variáveis} (que podem ser nós React); acrescenta lua/sol aos termos de vazio */
 function Tx({ k, vars, text, plain }) {
@@ -164,7 +164,7 @@ const RouteLink = ({ href, onNav, children, ...rest }) => (
     e.preventDefault(); onNav();
   }}>{children}</a>
 );
-/* Migas de pão: Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
+/* Caminho de navegação (breadcrumbs): Início › Mobilidade elétrica › Como carregar › Marca › Modelo */
 function Crumbs({ page, onHome, onBrand }) {
   const L = useL();
   const items = crumbs(page);
@@ -287,8 +287,8 @@ function StoreButtons({ app, size = "md" }) {
     </div>
   );
 }
-const Callout = ({ tone = "tip", title, icon, children }) => (
-  <aside className={cx("flex gap-3.5 rounded-[var(--r-m)] border p-4 sm:p-5", tone === "power" ? "border-[#CFC9EA] bg-[#F3F1FB]" : tone === "warn" ? "border-[#F2DDB0] bg-[color:var(--ge-amber-bg)]" : "border-[#BDEBD8] bg-[color:var(--ge-mint)]")}>
+const Callout = ({ tone = "tip", title, icon, children, className }) => (
+  <aside className={cx(className, "flex gap-3.5 rounded-[var(--r-m)] border p-4 sm:p-5", tone === "power" ? "border-[#CFC9EA] bg-[#F3F1FB]" : tone === "warn" ? "border-[#F2DDB0] bg-[color:var(--ge-amber-bg)]" : "border-[#BDEBD8] bg-[color:var(--ge-mint)]")}>
     <span className={cx("flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white", tone === "power" ? "text-[color:var(--ge-blue)]" : tone === "warn" ? "text-[color:var(--ge-warning)]" : "text-[color:var(--ge-success)]")}><Icon n={icon} /></span>
     <div className="min-w-0 flex-1">
       <h3 className="font-black leading-tight text-[color:var(--ge-ink)]">{title}</h3>
@@ -587,17 +587,28 @@ function BrandPicker({ b, f, onBrand, onModel, onOther }) {
 }
 
 /* ===================== Horário de vazio (informativo) ===================== */
+/* Até 31/12/2026: aviso das horas novas. De 01/01/2027 a 31/03/2027: nota de confirmação. Depois: nada. */
+function HoursChange({ className }) {
+  const L = useL(), H = useHours();
+  if (H.phase === "steady") return null;
+  const n = H.next;
+  return H.phase === "before" ? (
+    <Callout tone="warn" icon="info" title={L.t("vz.2027.title")} className={className}>
+      <p><Tx k="vz.2027.notice" vars={{ s: <Time>{n.diario[0]}</Time>, e: <Time>{n.diario[1]}</Time>, ws: <Time>{n.semanal[0]}</Time>, we: <Time>{n.semanal[1]}</Time> }} /></p>
+    </Callout>
+  ) : (
+    <Callout tone="power" icon="info" title={L.t("vz.2027.updatedTitle")} className={className}>
+      <p>{L.t("vz.2027.updated")}</p>
+    </Callout>
+  );
+}
 function VazioPanel({ cyc, setCyc, p }) {
   const L = useL();
   const [more, setMore] = useState(false);
   const radios = useRef({});
-  const summer = isSummer();
-  const rows = cyc === "diario"
-    ? { vz: [["day.all", ["22:00 → 08:00"]]], fv: [["day.all", ["08:00 → 22:00"]]] }
-    : {
-      vz: [["day.wk", ["00:00 → 07:00"]], ["day.sat", summer ? ["00:00–09:00", "14:00–20:00", "22:00–24:00"] : ["00:00–09:30", "13:00–18:30", "22:00–24:00"]], ["day.sun", [L.t("day.allDay")]]],
-      fv: [["day.wk", ["07:00 → 24:00"]], ["day.sat", summer ? ["09:00–14:00", "20:00–22:00"] : ["09:30–13:00", "18:30–22:00"]], ["day.sun", [L.t("day.none")]]],
-    };
+  const H = useHours();
+  const day = h => (h === "@all" ? L.t("day.allDay") : h === "@none" ? L.t("day.none") : h);
+  const rows = { vz: H.rows[cyc].vz.map(([d, hs]) => [d, hs.map(day)]), fv: H.rows[cyc].fv.map(([d, hs]) => [d, hs.map(day)]) };
   const onKey = e => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
     e.preventDefault(); const next = e.key === "Home" ? "diario" : e.key === "End" ? "semanal" : cyc === "diario" ? "semanal" : "diario";
     setCyc(next); radios.current[next]?.focus();
@@ -612,7 +623,7 @@ function VazioPanel({ cyc, setCyc, p }) {
             <span className="text-base font-semibold text-[color:var(--ge-muted)]">{L.t(cyc === "semanal" ? "vz.weekdays" : "vz.every")} · {L.t("vz.cheaper")}</span>
           </p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[1.05rem] font-bold tabular-nums text-[color:var(--ge-ink)]">
-            <span className="whitespace-nowrap"><Sun className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" />{rows.fv[0][1][0]}</span>
+            <span className="whitespace-nowrap"><Sun className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" />{rows.fv[0][1].join(" · ")}</span>
             <span className="text-[0.95rem] font-semibold text-[color:var(--ge-muted)]">{L.t("fv.word")} · {L.t("fv.dearer")}</span>
           </p>
         </div>
@@ -627,6 +638,7 @@ function VazioPanel({ cyc, setCyc, p }) {
         </div>
       </div>
       <p className="mt-3 text-[0.98rem] text-[#3A3648]">{cyc === "semanal" ? <Tx k="vz.weeklyNote" /> : <Tx k="vz.dailyNote" />} <span className="text-[color:var(--ge-muted)]">{L.t("vz.where")}</span></p>
+      <HoursChange className="mt-3" />
       <button type="button" aria-expanded={more} aria-controls={more ? "vzMore" : undefined} onClick={() => setMore(m => !m)} className="ge-link ge-focus mt-2 inline-flex min-h-[44px] items-center gap-1 text-[0.98rem]">
         {more ? L.t("vz.less") : L.t("vz.more")}<Icon n="chevD" className={cx("h-4 w-4 motion-safe:transition-transform", more && "rotate-180")} />
       </button>
@@ -637,7 +649,7 @@ function VazioPanel({ cyc, setCyc, p }) {
               <div key={kind} className="rounded-2xl bg-white p-4">
                 <p className={cx("font-black", kind === "vz" ? "text-[color:var(--ge-success)]" : "text-[color:var(--ge-ink)]")}>
                   {kind === "vz" ? <Vz>{L.t("vz.cap")}</Vz> : <Fv>{L.t("fv.cap")}</Fv>}
-                  {kind === "vz" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("vz.cheaper")}{cyc === "semanal" && " · " + L.t(summer ? "vz.summer" : "vz.winter")}</span>}
+                  {kind === "vz" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("vz.cheaper")}{cyc === "semanal" && H.seasonalSaturday && " · " + L.t(H.summer ? "vz.summer" : "vz.winter")}</span>}
                   {kind === "fv" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("fv.dearer")}</span>}
                 </p>
                 <ul className="mt-2 space-y-2">
@@ -651,9 +663,6 @@ function VazioPanel({ cyc, setCyc, p }) {
               </div>
             ))}
           </div>
-          <Callout tone="warn" icon="info" title={L.t("vz.2027.title")}>
-            <p><Tx k={cyc === "diario" ? "vz.2027.daily" : "vz.2027.weekly"} /> <A href={ERSE_2027}>{L.t("vz.2027.src")}</A></p>
-          </Callout>
         </div>
       )}
     </section>
@@ -705,15 +714,25 @@ function AppDetails({ label, icon, children, defaultOpen = false, className, hea
   );
 }
 
+/* Respostas com horas: lidas de src/hours.js (nunca escritas nos textos) */
+function faqVars(L, H) {
+  const n = H.next;
+  return {
+    2: { s: H.diario[0], e: H.diario[1], ws: H.semanal[0], we: H.semanal[1],
+      sat: H.seasonalSaturday ? L.t("seo.sat.seasonal") : L.t("seo.sat.fixed", { ss: H.saturdayPeak[0], se: H.saturdayPeak[1] }) },
+    4: { s: n.diario[0], e: n.diario[1], ws: n.semanal[0], we: n.semanal[1], ss: n.saturdayPeak[0], se: n.saturdayPeak[1] },
+  };
+}
 function ChargingAnswers({ lang, onChange }) {
-  const L = useL();
+  const L = useL(), H = useHours();
+  const vars = faqVars(L, H);
   return (
     <AppDetails label={L.t("seo.heading")} icon="info" className="mt-4">
       <div className="space-y-3">
         {FAQ_IDS.map(i => (
           <div key={i}>
-            <h2 className="font-bold">{L.t(`seo.q${i}`)}</h2>
-            <p className="text-base leading-relaxed text-[color:var(--ge-muted)]">{L.t(`seo.a${i}`)}</p>
+            <h2 className="font-bold">{L.t(i === 4 && H.phase !== "before" ? "seo.q4.after" : `seo.q${i}`)}</h2>
+            <p className="text-base leading-relaxed text-[color:var(--ge-muted)]">{L.t(i === 4 && H.phase !== "before" ? "seo.a4.after" : `seo.a${i}`, vars[i])}</p>
           </div>
         ))}
       </div>
@@ -792,10 +811,11 @@ function whereText(L, b, G) {
 function ModelAnswer({ b, f, family, G }) {
   const L = useL();
   const car = seoModel(b.name, family) || b.name + " " + famName(L, b, f);
+  const H = useHours();
   return (
     <p className="ge-answer mt-3 max-w-[66ch]">
       <Tx k="answer.model" vars={{ car: <b className="font-bold">{car}</b>, where: whereText(L, b, G), n: G.g.steps.length }} />{" "}
-      <Tx k="answer.hours" vars={{ s: <Time>{CYC.diario[0]}</Time>, e: <Time>{CYC.diario[1]}</Time>, ws: <Time>{CYC.semanal[0]}</Time>, we: <Time>{CYC.semanal[1]}</Time> }} />
+      <Tx k="answer.hours" vars={{ s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />
     </p>
   );
 }
@@ -1142,7 +1162,7 @@ const UI_CSS = DEVICE_CSS + PAGE_CSS;
 const startNav = path => navFromPath(path) || INITIAL;
 const routed = () => { try { return window.location.pathname.startsWith(BASE); } catch (e) { return false; } };
 
-export default function GuiaCarregamento({ initialLang = "pt", initialDict = null, ptDict = null, loadDict = null, initialPath = null }) {
+export default function GuiaCarregamento({ initialLang = "pt", initialDict = null, ptDict = null, loadDict = null, initialPath = null, initialDate = null }) {
   const [lang, setLang] = useState(initialLang);
   const [dict, setDict] = useState(initialDict || ptDict);
   const L = useMemo(() => makeI18n(lang, dict, ptDict), [lang, dict, ptDict]);
@@ -1165,6 +1185,15 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   // Servidor e navegador partem do mesmo caminho; o ciclo, o ecrã e o passo vivem no histórico.
   const [nav, setNav] = useState(() => startNav(initialPath ?? (typeof window !== "undefined" ? window.location.pathname : BASE)));
   const [navHydrated, setNavHydrated] = useState(false);
+  // Primeiro desenho com o dia do HTML gerado; depois de arrancar (e ao voltar ao separador) confirma a data em Lisboa.
+  const [today, setToday] = useState(() => initialDate || lisbonDay());
+  const H = useMemo(() => hoursAt(today), [today]);
+  useEffect(() => {
+    const check = () => { if (document.visibilityState !== "hidden") setToday(lisbonDay()); };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, []);
   const { view, brand: brandName, family: famIdx, cycle: cyc, step: cur } = nav;
   const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState("");
@@ -1172,7 +1201,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   const b = brandName === "__other" ? OTHER : BRANDS.find(x => x.name === brandName) || null;
   const f = b && !b.other ? b.families[famIdx] : null;
   const photo = REMOTE && b && f ? photoFor(b, f) : null;
-  const p = useMemo(() => ({ s: CYC[cyc][0], e: CYC[cyc][1], days: [1, 1, 1, 1, 1, 1, 1] }), [cyc]);
+  const p = useMemo(() => ({ s: H[cyc][0], e: H[cyc][1], days: [1, 1, 1, 1, 1, 1, 1] }), [cyc, H]);
   const G = b && (b.other || f) ? guideFor(b, f) : null;
   const n = G ? G.g.steps.length : 0;
   const screen = G ? Math.min(G.g.map[cur] || 0, G.g.screens.length - 1) : 0;
@@ -1289,7 +1318,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   } : null;
 
   return (
-    <I18n.Provider value={L}><Hydrated.Provider value={navHydrated}>
+    <I18n.Provider value={L}><Hydrated.Provider value={navHydrated}><Hours.Provider value={H}>
       <div className="ge ge-flow-shell" lang={L.info.html}>
         {/* No site publicado, o pré-render passa estes estilos para um ficheiro CSS partilhado (fica em cache) */}
         <style id="ge-ui-css" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: UI_CSS }} />
@@ -1365,6 +1394,6 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
         {!selecting && actions && <FlowActions {...actions} />}
         <div role="status" aria-live="polite" className="sr-only">{msg}</div>
       </div>
-    </Hydrated.Provider></I18n.Provider>
+    </Hours.Provider></Hydrated.Provider></I18n.Provider>
   );
 }

@@ -10,9 +10,11 @@ const loadDict = (code) =>
   code === "pt" ? Promise.resolve(pt) : import(`./i18n/${code}.json`).then((m) => m.default || m);
 
 const el = document.getElementById("root");
+// Dia com que a página foi gerada: o primeiro desenho usa as mesmas horas do HTML e só depois confirma a data de hoje.
+const initialDate = document.querySelector('meta[name="ge-hours-date"]')?.content || null;
 const app = (
   <React.StrictMode>
-    <Guia initialLang="pt" initialDict={pt} ptDict={pt} loadDict={loadDict} initialPath={window.location.pathname} />
+    <Guia initialLang="pt" initialDict={pt} ptDict={pt} loadDict={loadDict} initialPath={window.location.pathname} initialDate={initialDate} />
   </React.StrictMode>
 );
 // Site publicado: o HTML já vem do pré-render e só se ativa. Em «npm run dev» a página vem vazia e é desenhada aqui.

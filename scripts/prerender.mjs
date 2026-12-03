@@ -10,6 +10,7 @@ import { renderToString } from "react-dom/server";
 import { BASE } from "../src/base.js";
 import { allRoutes } from "../src/navigation.js";
 import { DEFAULT_ORIGIN, pageMetadata, stepsText } from "../src/seo.js";
+import { buildDay } from "../src/hours.js";
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${escape(value)}">`;
@@ -23,8 +24,8 @@ export function splitStyle(appMarkup) {
   return { css: m[1], markup: appMarkup.replace(UI_STYLE, '<style id="ge-ui-css"></style>') };
 }
 
-export function render(template, nav, origin, appMarkup, cssHref = null) {
-  const m = pageMetadata(nav, origin);
+export function render(template, nav, origin, appMarkup, cssHref = null, day = buildDay()) {
+  const m = pageMetadata(nav, origin, day);
   const og = {
     type: "website", site_name: "Goldenergy", locale: "pt_PT", url: m.canonical, title: m.title, description: m.desc,
     image: m.image, "image:type": "image/jpeg", "image:width": 727, "image:height": 473, "image:alt": m.alt,
@@ -35,6 +36,8 @@ export function render(template, nav, origin, appMarkup, cssHref = null) {
     `<link rel="canonical" href="${escape(m.canonical)}">`,
     ...Object.entries(og).map(([k, v]) => meta("property", `og:${k}`, v)),
     ...Object.entries(tw).map(([k, v]) => meta("name", `twitter:${k}`, v)),
+    /* Dia usado para escolher as horas de vazio: o navegador arranca com o mesmo e só depois confirma a data */
+    meta("name", "ge-hours-date", m.day),
     `<script id="guide-schema" type="application/ld+json">${json(m.schema)}</script>`,
   ].join("\n    ");
   const styles = cssHref ? `\n    <link rel="stylesheet" href="${escape(cssHref)}">` : "";
@@ -88,13 +91,14 @@ export async function generate(dist, origin = DEFAULT_ORIGIN, { renderPage = nul
     const [component, pt] = await Promise.all([
       ssr.ssrLoadModule("/src/Guia.jsx"), readFile(new URL("../src/i18n/pt.json", import.meta.url), "utf8").then(JSON.parse),
     ]);
-    renderPage = path => renderToString(React.createElement(component.default, { initialLang: "pt", initialDict: pt, ptDict: pt, loadDict: null, initialPath: path }));
+    renderPage = (path, initialDate) => renderToString(React.createElement(component.default, { initialLang: "pt", initialDict: pt, ptDict: pt, loadDict: null, initialPath: path, initialDate }));
   }
   const routes = allRoutes();
+  const day = buildDay();
   let cssHref = null, cssText = null;
   try {
     for (const route of routes) {
-      const split = splitStyle(await renderPage(route.path));
+      const split = splitStyle(await renderPage(route.path, day));
       const appMarkup = split.markup;
       if (cssText == null) {
         cssText = split.css;
@@ -103,12 +107,12 @@ export async function generate(dist, origin = DEFAULT_ORIGIN, { renderPage = nul
         await writeFile(join(appDir, "assets", name), cssText);
         cssHref = BASE + "assets/" + name;
       } else if (split.css !== cssText) throw new Error(`${route.path}: UI styles differ between pages`);
-      const { html, m } = render(template, route.nav, origin, appMarkup, cssHref);
+      const { html, m } = render(template, route.nav, origin, appMarkup, cssHref, day);
       // Garantias mínimas de cada página: um H1 com a pergunta e, nos modelos, todos os passos no HTML.
       const h1s = appMarkup.match(/<h1[\s>]/g) || [];
       if (h1s.length !== 1 || !appMarkup.includes(escape(m.h1).replace(/&#39;/g, "&#x27;"))) throw new Error(`${route.path}: expected one H1 «${m.h1}»`);
       if (route.type === "model") {
-        const n = stepsText(route.brand, route.index).length;
+        const n = stepsText(route.brand, route.index, day).length;
         for (let i = 1; i <= n; i++) if (!appMarkup.includes(`id="passo-${i}"`)) throw new Error(`${route.path}: step ${i} missing`);
       }
       if (route.type === "home" && (!appMarkup.includes('id="q"') || !appMarkup.includes('role="search"'))) throw new Error("home: vehicle search missing");
@@ -129,6 +133,8 @@ export async function generate(dist, origin = DEFAULT_ORIGIN, { renderPage = nul
   return routes.length;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  // HOURS_DATE serve só para testar outra data numa pré-visualização. Em produção, as horas ficariam presas a esse dia.
+  if (process.env.HOURS_DATE && process.env.VERCEL_ENV === "production") throw new Error("Remova HOURS_DATE das variáveis de produção do Vercel");
   const n = await generate(resolve(process.argv[2] || "dist"), process.env.SITE_ORIGIN || DEFAULT_ORIGIN);
-  console.log(`SEO: ${n} páginas HTML, sitemap.xml, robots.txt e 404.html`);
+  console.log(`SEO: ${n} páginas HTML, sitemap.xml, robots.txt e 404.html (horas de vazio de ${buildDay()})`);
 }

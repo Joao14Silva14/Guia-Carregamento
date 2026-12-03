@@ -280,3 +280,20 @@ UI.update({
     "brand.carText": "Wählen Sie oben das Modell, um zu sehen, wo es eingestellt wird: im Fahrzeugdisplay oder in der App der Marke.",
     "index.title": "Alle Marken von A bis Z ({n})"
 })
+
+# Horários de vazio datados (Onda A0, 01/01/2027)
+UI.update({
+    "vz.2027.title": "Die Niedertarifzeiten ändern sich",
+    "vz.2027.notice": "Ab dem 1. Januar 2027 ändern sich die Niedertarifzeiten. Im Tageszyklus gilt der Niedertarif dann von {s} bis {e} Uhr. Im Wochenzyklus gilt er werktags von {ws} bis {we} Uhr. Aktualisieren Sie nach diesem Datum den Zeitplan in der App des Autos.",
+    "vz.2027.updatedTitle": "Neue Niedertarifzeiten",
+    "vz.2027.updated": "Zeitplan am 1. Januar 2027 aktualisiert. Wenn das Auto vorher programmiert wurde, prüfen Sie die Zeiten in der App.",
+    "seo.a2": "Im Tageszyklus gilt der Niedertarif täglich von {s} bis {e} Uhr. Im Wochenzyklus hängt er vom Wochentag ab: Montag bis Freitag von {ws} bis {we} Uhr; {sat}; sonntags gilt ganztägig Niedertarif. Prüfen Sie den Zyklus Ihres Tarifs immer auf der Rechnung oder im Vertrag.",
+    "seo.sat.seasonal": "samstags unterscheiden sich die Zeiten im Sommer und im Winter",
+    "seo.sat.fixed": "samstags gilt ganztägig Niedertarif außer von {ss} bis {se} Uhr",
+    "seo.q4": "Ändern sich die Niedertarifzeiten 2027?",
+    "seo.q4.after": "Haben sich die Niedertarifzeiten 2027 geändert?",
+    "seo.a4": "Ja. Ab dem 1. Januar 2027 gilt der Niedertarif im Tageszyklus von {s} bis {e} Uhr. Im Wochenzyklus gilt er werktags von {ws} bis {we} Uhr; samstags gilt von {ss} bis {se} Uhr Hochtarif, die übrigen Stunden sind Niedertarif; sonntags gilt ganztägig Niedertarif. Aktualisieren Sie nach diesem Datum den Zeitplan in der App des Autos.",
+    "seo.a4.after": "Ja. Seit dem 1. Januar 2027 gilt der Niedertarif im Tageszyklus von {s} bis {e} Uhr. Im Wochenzyklus gilt er werktags von {ws} bis {we} Uhr; samstags gilt von {ss} bis {se} Uhr Hochtarif, die übrigen Stunden sind Niedertarif; sonntags gilt ganztägig Niedertarif. Wenn das Auto vorher programmiert wurde, prüfen Sie die Zeiten in der App."
+})
+for _k in ["vz.2027.daily", "vz.2027.weekly", "vz.2027.src", "src.cycles"]:
+    UI.pop(_k, None)
