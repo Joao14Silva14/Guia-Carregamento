@@ -1,3 +1,38 @@
+# Instruções — Interface simplificada (versão mais recente)
+
+**Resumo:** menos texto à vista e uma informação por bloco. O conteúdo continua todo na página (e no HTML, para o SEO), mas o que é secundário fica recolhido.
+
+## O que muda
+
+| Ecrã | Antes | Agora |
+|---|---|---|
+| Horário do modelo | Painel do vazio, aviso de 2027, horário completo, 4 passos e custo, tudo empilhado | **Dois cartões:** «A que horas carregar o carro?» e «Quanto custa e quanto demora?». Ficam lado a lado no desktop (≥ 1024 px) e um por baixo do outro no mobile |
+| Cartão do horário | Texto longo sobre ciclos | Pergunta «Como é o horário na fatura?», com 2 botões (Igual todos os dias / Muda ao fim de semana). Mostra 2 mosaicos: 🌙 carregar à noite e ☀️ evitar durante o dia. O horário completo só aparece no ciclo semanal. O aviso de 2027 é curto e refere apenas o ciclo escolhido |
+| Cartão do custo | Texto e tabela abertos | 2 números grandes (custo de 20 % a 80 % e tempo numa wallbox de 7,4 kW) e a indicação «Cabe numa noite de vazio». A tabela por versão fica em «Ver detalhe por versão» |
+| Resposta do modelo | 2 frases (modelo + horas) | 1 frase. As horas já estão no cartão |
+| Ecrã dos passos | Barra de progresso repetida | Só uma barra (no topo). «Antes de começar, app e dicas» continua recolhido |
+| Página inicial | Ligações e perguntas frequentes misturadas com a pesquisa | A pesquisa e as marcas ficam em primeiro lugar, seguidas do custo aos 100 km e da imagem. No fim, discretos e recolhidos, aparecem as ligações, as perguntas frequentes e o índice de marcas |
+| `/quanto-custa/` e `/quanto-tempo/` | Explicações antes da tabela | Começam pela resposta direta e pela tabela. As explicações e as perguntas frequentes ficam recolhidas |
+
+## Publicar
+
+1. **GitHub:** carregue o conteúdo da pasta `guia-carregamento-programado` para a raiz do repositório. Pode usar uma branch, por exemplo `interface-simples`, para ver a pré-visualização antes de integrar em `main`. Os ficheiros alterados são `src/Guia.jsx`, `src/i18n/*.json`, `tr/ui_*.py` e estes dois documentos.
+2. **Vercel:** não há nada a mudar. O deploy corre sozinho e o log tem de mostrar `SEO: 422 páginas HTML…`.
+
+## Testes depois do deploy (1440 px e 375 px)
+
+| Teste | Resultado esperado |
+|---|---|
+| `/tesla/model-3/` (ecrã do horário) | Os 2 cartões lado a lado no desktop e empilhados no mobile, sem elementos sobrepostos nem deslize horizontal |
+| Botão «Muda ao fim de semana» | As horas mudam (ex.: 00:00–07:00), aparece «Ao fim de semana, há mais horas de vazio.» e «Ver o horário completo» |
+| `/bmw/ix1/` | 4,28 € · 5 h 15 min; tabela só ao abrir «Ver detalhe por versão» |
+| Um modelo sem dados (ex.: Citroën Ami) | Só o cartão do horário, centrado (máx. 760 px) |
+| «Ver os passos na app» | Ecrã dos passos com uma única barra de progresso |
+| `/quanto-custa/` | Resposta e tabela primeiro; explicações recolhidas |
+| `?lang=es`, `en`, `fr`, `de` | Os textos novos traduzidos |
+
+---
+
 # Instruções — Ondas B e C (custo e tempo de carregamento, já com dados)
 
 **Resumo:** o guia passa a mostrar, em cada modelo, quanto custa e quanto tempo demora carregar de 20 % a 80 % em casa, e ganha duas páginas novas: `/quanto-custa/` e `/quanto-tempo/`.

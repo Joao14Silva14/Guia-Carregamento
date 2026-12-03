@@ -208,7 +208,7 @@ UI.update({
     "flow.openGuide": 'Open guide',
     "flow.backSchedule": 'Schedule',
     "flow.changeSchedule": 'Change schedule',
-    "flow.resumeGuide": 'Resume guide',
+    "flow.resumeGuide": 'Resume guide'
 })
 
 UI.update({
@@ -231,7 +231,7 @@ UI.update({
     'seo.tariff': 'Explore the Carregar em Casa tariff',
     'seo.languages': 'Guide languages',
     'seo.fallback': 'Without JavaScript, you can read the answers and hours here. Searching for a make and model requires the interactive guide.',
-    'seo.ogAlt': 'Goldenergy illustration of a house beside an electric charging symbol',
+    'seo.ogAlt': 'Goldenergy illustration of a house beside an electric charging symbol'
 })
 
 # Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
@@ -381,5 +381,21 @@ UI.update({
     "ct.a.t2": "Only if the car charges on three phases and the home has a three-phase supply. In a single-phase car, a three-phase {kw3} wallbox charges at {kw2}; in that case, a single-phase {kw} wallbox is faster.",
     "ct.q.t3": "Why are the times from 20% to 80%?",
     "ct.a.t3": "It is the most common everyday charge. Above 80%, many cars charge more slowly, so charging to 100% takes longer than the simple calculation suggests.",
-    "ct.ctaGuide": "Set up the car's charging",
+    "ct.ctaGuide": "Set up the car's charging"
+})
+# Interface simplificada (dezembro de 2026): horário e custo em cartões
+UI.update({
+    "vz.cycleAsk": "Which timetable is on the bill?",
+    "vz.tileNight": "Charge at night",
+    "vz.tag": "off-peak, cheaper",
+    "fv.tileDay": "Avoid during the day",
+    "fv.tag": "peak, more expensive",
+    "vz.weekendMore": "At weekends there are more off-peak hours.",
+    "vz.2027.short": "From 1 January 2027, this becomes {t}. Then, update the schedule in the app.",
+    "flow.openSteps": "See the steps in the app",
+    "ct.titleShort": "How much does it cost and how long does it take?",
+    "ct.lead": "To charge the {car} from 20% to 80% of the battery, at night.",
+    "ct.statCost": "Cost",
+    "ct.statTime": "Time on a {kw} wallbox",
+    "ct.colCostShort": "Cost"
 })

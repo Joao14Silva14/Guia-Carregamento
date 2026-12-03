@@ -327,7 +327,20 @@
 "ct.a.t2": "Nur wenn das Auto dreiphasig lädt und der Haushalt einen Drehstromanschluss hat. Bei einem einphasig ladenden Auto lädt eine dreiphasige Wallbox mit {kw3} nur mit {kw2}; dann ist eine einphasige Wallbox mit {kw} schneller.",
 "ct.q.t3": "Warum gelten die Zeiten von 20 % bis 80 %?",
 "ct.a.t3": "Das ist das übliche Laden im Alltag. Über 80 % laden viele Autos langsamer, deshalb dauert das Laden auf 100 % länger als die einfache Rechnung.",
-"ct.ctaGuide": "Laden des Autos programmieren"
+"ct.ctaGuide": "Laden des Autos programmieren",
+"vz.cycleAsk": "Welche Zeiten stehen auf der Rechnung?",
+"vz.tileNight": "Nachts laden",
+"vz.tag": "Niedertarif, günstiger",
+"fv.tileDay": "Tagsüber vermeiden",
+"fv.tag": "Hochtarif, teurer",
+"vz.weekendMore": "Am Wochenende gibt es mehr Niedertarifstunden.",
+"vz.2027.short": "Ab dem 1. Januar 2027 gilt {t}. Aktualisieren Sie dann den Zeitplan in der App.",
+"flow.openSteps": "Schritte in der App ansehen",
+"ct.titleShort": "Was kostet es und wie lange dauert es?",
+"ct.lead": "Laden des {car} von 20 % auf 80 % des Akkus, nachts.",
+"ct.statCost": "Kosten",
+"ct.statTime": "Dauer an einer Wallbox mit {kw}",
+"ct.colCostShort": "Kosten"
 },
 "g": {
 "Na app {app}, toque em <b>Carregamento</b> (ou no ícone do raio, por baixo do carro).": "Tippen Sie in der App {app} auf <b>Laden</b> (oder auf das Blitzsymbol unter dem Auto).",

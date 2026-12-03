@@ -7,6 +7,8 @@ Guia em React, Vite e Tailwind para programar o carregamento do carro elétrico 
 - Custo e tempo de carregamento por modelo (20 % a 80 %), com dados da listagem da EV Database (dez. 2026): 919 versões, 274 dos 333 modelos com bloco. As 422 páginas estão todas no sitemap. Se um modelo não tiver dados, o bloco não aparece (e, sem dados nenhuns, as 2 páginas novas ficariam com `noindex`).
 - Português indexado. ES, EN, FR e DE só pelo seletor de idioma (`?lang=es`), sem páginas próprias nem `hreflang`.
 
+> **Última alteração:** interface simplificada (horário e custo em 2 cartões, conteúdo secundário recolhido). Ver `INSTRUCOES.md`.
+
 ## Comandos (Node.js 22)
 
 | Comando | O que faz |

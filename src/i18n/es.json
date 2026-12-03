@@ -327,7 +327,20 @@
 "ct.a.t2": "Solo si el coche carga en trifásico y la vivienda tiene suministro trifásico. En un coche monofásico, un wallbox trifásico de {kw3} carga a {kw2}; en ese caso, un wallbox monofásico de {kw} es más rápido.",
 "ct.q.t3": "¿Por qué los tiempos son del 20 % al 80 %?",
 "ct.a.t3": "Es la carga más habitual en el día a día. Por encima del 80 %, muchos coches cargan más despacio, así que cargar hasta el 100 % tarda más de lo que indica el cálculo simple.",
-"ct.ctaGuide": "Programar la carga del coche"
+"ct.ctaGuide": "Programar la carga del coche",
+"vz.cycleAsk": "¿Cómo es el horario en la factura?",
+"vz.tileNight": "Cargar por la noche",
+"vz.tag": "horas valle, más barato",
+"fv.tileDay": "Evitar durante el día",
+"fv.tag": "fuera de valle, más caro",
+"vz.weekendMore": "El fin de semana hay más horas valle.",
+"vz.2027.short": "A partir del 1 de enero de 2027, pasa a ser {t}. En ese momento, actualice el horario en la app.",
+"flow.openSteps": "Ver los pasos en la app",
+"ct.titleShort": "¿Cuánto cuesta y cuánto tarda?",
+"ct.lead": "Para cargar el {car} del 20 % al 80 % de la batería, por la noche.",
+"ct.statCost": "Coste",
+"ct.statTime": "Tiempo con un wallbox de {kw}",
+"ct.colCostShort": "Coste"
 },
 "g": {
 "Na app {app}, toque em <b>Carregamento</b> (ou no ícone do raio, por baixo do carro).": "En la app {app}, toque en <b>Carga</b> (o en el icono del rayo, debajo del coche).",

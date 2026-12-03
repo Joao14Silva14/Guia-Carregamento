@@ -208,7 +208,7 @@ UI.update({
     "flow.openGuide": 'Anleitung öffnen',
     "flow.backSchedule": 'Tarifzeiten',
     "flow.changeSchedule": 'Tarifzeiten ändern',
-    "flow.resumeGuide": 'Anleitung fortsetzen',
+    "flow.resumeGuide": 'Anleitung fortsetzen'
 })
 
 UI.update({
@@ -231,7 +231,7 @@ UI.update({
     'seo.tariff': 'Tarif Carregar em Casa ansehen',
     'seo.languages': 'Sprachen der Anleitung',
     'seo.fallback': 'Ohne JavaScript können Sie die Antworten und Tarifzeiten lesen. Für die Suche nach Marke und Modell benötigen Sie die interaktive Anleitung.',
-    'seo.ogAlt': 'Goldenergy-Illustration eines Hauses neben einem Ladesymbol',
+    'seo.ogAlt': 'Goldenergy-Illustration eines Hauses neben einem Ladesymbol'
 })
 
 # Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
@@ -381,5 +381,21 @@ UI.update({
     "ct.a.t2": "Nur wenn das Auto dreiphasig lädt und der Haushalt einen Drehstromanschluss hat. Bei einem einphasig ladenden Auto lädt eine dreiphasige Wallbox mit {kw3} nur mit {kw2}; dann ist eine einphasige Wallbox mit {kw} schneller.",
     "ct.q.t3": "Warum gelten die Zeiten von 20 % bis 80 %?",
     "ct.a.t3": "Das ist das übliche Laden im Alltag. Über 80 % laden viele Autos langsamer, deshalb dauert das Laden auf 100 % länger als die einfache Rechnung.",
-    "ct.ctaGuide": "Laden des Autos programmieren",
+    "ct.ctaGuide": "Laden des Autos programmieren"
+})
+# Interface simplificada (dezembro de 2026): horário e custo em cartões
+UI.update({
+    "vz.cycleAsk": "Welche Zeiten stehen auf der Rechnung?",
+    "vz.tileNight": "Nachts laden",
+    "vz.tag": "Niedertarif, günstiger",
+    "fv.tileDay": "Tagsüber vermeiden",
+    "fv.tag": "Hochtarif, teurer",
+    "vz.weekendMore": "Am Wochenende gibt es mehr Niedertarifstunden.",
+    "vz.2027.short": "Ab dem 1. Januar 2027 gilt {t}. Aktualisieren Sie dann den Zeitplan in der App.",
+    "flow.openSteps": "Schritte in der App ansehen",
+    "ct.titleShort": "Was kostet es und wie lange dauert es?",
+    "ct.lead": "Laden des {car} von 20 % auf 80 % des Akkus, nachts.",
+    "ct.statCost": "Kosten",
+    "ct.statTime": "Dauer an einer Wallbox mit {kw}",
+    "ct.colCostShort": "Kosten"
 })

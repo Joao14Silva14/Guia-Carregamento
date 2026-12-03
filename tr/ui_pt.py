@@ -210,7 +210,7 @@ UI.update({
     "flow.openGuide": 'Abrir guia',
     "flow.backSchedule": 'Horário',
     "flow.changeSchedule": 'Alterar horário',
-    "flow.resumeGuide": 'Retomar guia',
+    "flow.resumeGuide": 'Retomar guia'
 })
 
 UI.update({
@@ -233,7 +233,7 @@ UI.update({
     'seo.tariff': 'Conheça o tarifário Carregar em Casa',
     'seo.languages': 'Idiomas do guia',
     'seo.fallback': 'Sem JavaScript, pode consultar as respostas e os horários, mas a pesquisa por marca e modelo requer a versão interativa do guia.',
-    'seo.ogAlt': 'Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico',
+    'seo.ogAlt': 'Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico'
 })
 
 # Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
@@ -383,5 +383,21 @@ UI.update({
     "ct.a.t2": "Só se o carro carregar em trifásico e a casa tiver instalação trifásica. Num carro monofásico, uma wallbox trifásica de {kw3} carrega a {kw2}; nesse caso, uma wallbox monofásica de {kw} é mais rápida.",
     "ct.q.t3": "Porque é que os tempos são de 20 % a 80 %?",
     "ct.a.t3": "É o carregamento mais habitual no dia a dia. Acima dos 80 %, muitos carros carregam mais devagar, por isso carregar até 100 % demora mais do que a conta simples.",
-    "ct.ctaGuide": "Programar o carregamento do carro",
+    "ct.ctaGuide": "Programar o carregamento do carro"
+})
+# Interface simplificada (dezembro de 2026): horário e custo em cartões
+UI.update({
+    "vz.cycleAsk": "Como é o horário na fatura?",
+    "vz.tileNight": "Carregar à noite",
+    "vz.tag": "vazio, mais barato",
+    "fv.tileDay": "Evitar durante o dia",
+    "fv.tag": "fora de vazio, mais caro",
+    "vz.weekendMore": "Ao fim de semana, há mais horas de vazio.",
+    "vz.2027.short": "A partir de 1 de janeiro de 2027, passa a ser {t}. Nessa altura, atualize o horário na app.",
+    "flow.openSteps": "Ver os passos na app",
+    "ct.titleShort": "Quanto custa e quanto demora?",
+    "ct.lead": "Para carregar o {car} de 20 % a 80 % da bateria, à noite.",
+    "ct.statCost": "Custo",
+    "ct.statTime": "Tempo numa wallbox de {kw}",
+    "ct.colCostShort": "Custo"
 })

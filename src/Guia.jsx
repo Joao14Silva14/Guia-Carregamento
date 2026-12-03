@@ -138,6 +138,7 @@ const IC = {
   chat: <path d="M4 19.5 5.3 15A8 8 0 1 1 9 18.7z" />,
   car: <><path d="M5 16V11l2-5h10l2 5v5" /><path d="M3 16h18v3H3z" /><circle cx="7.5" cy="13" r=".8" /><circle cx="16.5" cy="13" r=".8" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   list: <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
   sunIc: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
 };
@@ -584,69 +585,83 @@ function HoursChange({ className }) {
     </Callout>
   );
 }
-function VazioPanel({ cyc, setCyc, p }) {
+/* Aviso curto da mudança de horas (só o ciclo escolhido), para o cartão do horário */
+function HoursChangeShort({ cyc, className }) {
+  const L = useL(), H = useHours();
+  if (H.phase === "steady") return null;
+  const t = H.next[cyc];
+  return (
+    <p className={cx("ge-note", H.phase === "before" ? "ge-note--warn" : "ge-note--ok", className)}>
+      <Icon n="info" className="ge-note-icon" />
+      <span>{H.phase === "before" ? <Tx k="vz.2027.short" vars={{ t: <b className="whitespace-nowrap tabular-nums"><Moon />{t[0]} → {t[1]}</b> }} /> : L.t("vz.2027.updated")}</span>
+    </p>
+  );
+}
+/* Horário: escolher o ciclo da fatura e ver, em grande, as horas para programar */
+function ScheduleCard({ cyc, setCyc, p, titleRef }) {
   const L = useL();
   const [more, setMore] = useState(false);
   const radios = useRef({});
   const H = useHours();
+  const weekly = cyc === "semanal";
   const day = h => (h === "@all" ? L.t("day.allDay") : h === "@none" ? L.t("day.none") : h);
   const rows = { vz: H.rows[cyc].vz.map(([d, hs]) => [d, hs.map(day)]), fv: H.rows[cyc].fv.map(([d, hs]) => [d, hs.map(day)]) };
+  const when = L.t(weekly ? "vz.weekdays" : "vz.every");
   const onKey = e => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
     e.preventDefault(); const next = e.key === "Home" ? "diario" : e.key === "End" ? "semanal" : cyc === "diario" ? "semanal" : "diario";
     setCyc(next); radios.current[next]?.focus();
   } };
   return (
-    <section aria-labelledby="tvz" className="rounded-[var(--r-m)] border border-[#BDEBD8] bg-[color:var(--ge-mint)] p-4 sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0">
-          <h3 id="tvz" className="text-sm font-bold uppercase tracking-[.08em] text-[color:var(--ge-success)]">{L.t("vz.title")}</h3>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[1.6rem] font-black leading-tight tabular-nums text-[color:var(--ge-ink)]" aria-live="polite">
-            <span className="whitespace-nowrap"><Moon className="mr-1.5 inline-block h-6 w-6 align-[-0.12em]" />{p.s} → {p.e}</span>
-            <span className="text-base font-semibold text-[color:var(--ge-muted)]">{L.t(cyc === "semanal" ? "vz.weekdays" : "vz.every")} · {L.t("vz.cheaper")}</span>
-          </p>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[1.05rem] font-bold tabular-nums text-[color:var(--ge-ink)]">
-            <span className="whitespace-nowrap"><Sun className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" />{rows.fv[0][1].join(" · ")}</span>
-            <span className="text-[0.95rem] font-semibold text-[color:var(--ge-muted)]">{L.t("fv.word")} · {L.t("fv.dearer")}</span>
-          </p>
+    <section aria-labelledby="active-title" className="ge-card ge-panel">
+      <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-panel-title">{L.t("flow.scheduleTitle")}</h2>
+      <p id="cycAsk" className="ge-label mt-4">{L.t("vz.cycleAsk")}</p>
+      <div role="radiogroup" aria-labelledby="cycAsk" aria-describedby="cycHint" onKeyDown={onKey} className="ge-seg mt-2">
+        {[["diario", "vz.daily", "vz.dailyTech"], ["semanal", "vz.weekly", "vz.weeklyTech"]].map(([val, k, tech]) => (
+          <button key={val} ref={el => { radios.current[val] = el; }} type="button" role="radio" aria-checked={cyc === val} tabIndex={cyc === val ? 0 : -1} onClick={() => setCyc(val)} className="ge-seg-opt ge-focus">
+            <span className="ge-seg-main">{L.t(k)}</span><span className="ge-seg-sub">{L.t(tech)}</span>
+          </button>
+        ))}
+      </div>
+      <p id="cycHint" className="ge-hint mt-2">{L.t("vz.where")}</p>
+      <div className="ge-times mt-5" aria-live="polite">
+        <div className="ge-time ge-time--night">
+          <p className="ge-time-label"><Moon className="ge-time-icon" />{L.t("vz.tileNight")}</p>
+          <p className="ge-time-value">{p.s} → {p.e}</p>
+          <p className="ge-time-sub">{when} · {L.t("vz.tag")}</p>
         </div>
-        <div role="radiogroup" aria-label={L.t("vz.cycleLabel")} onKeyDown={onKey} className="grid grid-cols-2 gap-1 rounded-[1.25rem] bg-white p-1 shadow-[var(--sh-1)] lg:w-[400px] lg:flex-none">
-          {[["diario", "vz.daily", "vz.dailyTech"], ["semanal", "vz.weekly", "vz.weeklyTech"]].map(([val, k, tech]) => (
-            <button key={val} ref={el => { radios.current[val] = el; }} type="button" role="radio" aria-checked={cyc === val} tabIndex={cyc === val ? 0 : -1} onClick={() => setCyc(val)}
-              className={cx("ge-focus flex min-h-[52px] flex-col items-center justify-center rounded-2xl px-2.5 py-1.5 text-center leading-tight motion-safe:transition-colors", cyc === val ? "bg-[color:var(--ge-ink)] text-white" : "text-[color:var(--ge-ink)] hover:bg-[color:var(--ge-soft)]")}>
-              <span className="text-[0.95rem] font-bold">{L.t(k)}</span>
-              <span className={cx("mt-0.5 text-[0.78rem] font-semibold", cyc === val ? "text-white/85" : "text-[color:var(--ge-muted)]")}>{L.t(tech)}</span>
-            </button>
-          ))}
+        <div className="ge-time ge-time--day">
+          <p className="ge-time-label"><Sun className="ge-time-icon" />{L.t("fv.tileDay")}</p>
+          <p className="ge-time-value">{rows.fv[0][1].join(" · ")}</p>
+          <p className="ge-time-sub">{when} · {L.t("fv.tag")}</p>
         </div>
       </div>
-      <p className="mt-3 text-[0.98rem] text-[#3A3648]">{cyc === "semanal" ? <Tx k="vz.weeklyNote" /> : <Tx k="vz.dailyNote" />} <span className="text-[color:var(--ge-muted)]">{L.t("vz.where")}</span></p>
-      <HoursChange className="mt-3" />
-      <button type="button" aria-expanded={more} aria-controls={more ? "vzMore" : undefined} onClick={() => setMore(m => !m)} className="ge-link ge-focus mt-2 inline-flex min-h-[44px] items-center gap-1 text-[0.98rem]">
-        {more ? L.t("vz.less") : L.t("vz.more")}<Icon n="chevD" className={cx("h-4 w-4 motion-safe:transition-transform", more && "rotate-180")} />
-      </button>
-      {more && (
-        <div id="vzMore" className="ge-in mt-2 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+      {weekly && <p className="ge-hint ge-hint--ink mt-3">{L.t("vz.weekendMore")}</p>}
+      <HoursChangeShort cyc={cyc} className="mt-3" />
+      {weekly && <>
+        <button type="button" aria-expanded={more} aria-controls={more ? "vzMore" : undefined} onClick={() => setMore(m => !m)} className="ge-link ge-focus mt-2 inline-flex min-h-[44px] items-center gap-1 text-[0.98rem]">
+          {more ? L.t("vz.less") : L.t("vz.more")}<Icon n="chevD" className={cx("h-4 w-4 motion-safe:transition-transform", more && "rotate-180")} />
+        </button>
+        {more && (
+          <div id="vzMore" className="ge-in ge-week mt-1">
             {[["vz", rows.vz], ["fv", rows.fv]].map(([kind, rs]) => (
-              <div key={kind} className="rounded-2xl bg-white p-4">
-                <p className={cx("font-black", kind === "vz" ? "text-[color:var(--ge-success)]" : "text-[color:var(--ge-ink)]")}>
+              <div key={kind} className="ge-week-col">
+                <p className="ge-week-head">
                   {kind === "vz" ? <Vz>{L.t("vz.cap")}</Vz> : <Fv>{L.t("fv.cap")}</Fv>}
-                  {kind === "vz" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("vz.cheaper")}{cyc === "semanal" && H.seasonalSaturday && " · " + L.t(H.summer ? "vz.summer" : "vz.winter")}</span>}
-                  {kind === "fv" && <span className="ml-1 text-sm font-semibold text-[color:var(--ge-muted)]">· {L.t("fv.dearer")}</span>}
+                  <span className="ge-week-tag">{kind === "vz" ? L.t("vz.cheaper") + (H.seasonalSaturday ? " · " + L.t(H.summer ? "vz.summer" : "vz.winter") : "") : L.t("fv.dearer")}</span>
                 </p>
                 <ul className="mt-2 space-y-2">
                   {rs.map(([d, hs]) => (
-                    <li key={d} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-                      <span className="text-[0.95rem] text-[color:var(--ge-muted)] sm:w-28 sm:flex-none">{L.t(d)}</span>
-                      <span className="flex flex-wrap gap-1.5">{hs.map(h => <b key={h} className="rounded-lg bg-[color:var(--ge-soft)] px-2 py-0.5 text-[0.95rem] font-bold tabular-nums">{h}</b>)}</span>
+                    <li key={d} className="ge-week-row">
+                      <span className="ge-week-day">{L.t(d)}</span>
+                      <span className="flex flex-wrap gap-1.5">{hs.map(h => <b key={h} className="ge-week-h">{h}</b>)}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </>}
     </section>
   );
 }
@@ -709,7 +724,7 @@ function ChargingAnswers({ lang, onChange }) {
   const L = useL(), H = useHours();
   const vars = faqVars(L, H);
   return (
-    <AppDetails label={L.t("seo.heading")} icon="info" className="mt-4">
+    <AppDetails label={L.t("seo.heading")} icon="info" className="ge-details-quiet">
       <div className="space-y-3">
         {FAQ_IDS.map(i => (
           <div key={i}>
@@ -744,9 +759,6 @@ function Guide({ G, b, f, family, p, cyc, cur, n, screen, photo, go, editSchedul
       <div className="min-w-0">
         <VehicleTag {...{ b, f, photo, family }} />
         <h2 ref={titleRef} id="active-title" tabIndex={-1} aria-describedby="active-instruction" className="ge-screen-heading mt-2">{progress}</h2>
-        <div className="ge-step-progress mt-3" role="progressbar" aria-label={L.t("step.progress")} aria-valuemin={1} aria-valuemax={n} aria-valuenow={cur + 1} aria-valuetext={progress}>
-          <span style={{ width: ((cur + 1) / n * 100) + "%" }} />
-        </div>
         <p id="active-instruction" className="ge-in ge-active-instruction mt-3 rounded-2xl border-2 border-[color:var(--ge-green)] bg-[#F1FCF7] p-3.5 text-[1.08rem] leading-relaxed sm:mt-4 sm:p-5 sm:text-xl" key={cur}>
           <Rich text={g.steps[cur]} b={b} p={p} link />
         </p>
@@ -793,11 +805,9 @@ function whereText(L, b, G) {
 function ModelAnswer({ b, f, family, G }) {
   const L = useL();
   const car = seoModel(b.name, family) || b.name + " " + famName(L, b, f);
-  const H = useHours();
   return (
-    <p className="ge-answer mt-3 max-w-[66ch]">
-      <Tx k="answer.model" vars={{ car: <b className="font-bold">{car}</b>, where: whereText(L, b, G), n: G.g.steps.length }} />{" "}
-      <Tx k="answer.hours" vars={{ s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />
+    <p className="ge-answer mt-2 max-w-[62ch]">
+      <Tx k="answer.model" vars={{ car: <b className="font-bold">{car}</b>, where: whereText(L, b, G), n: G.g.steps.length }} />
     </p>
   );
 }
@@ -806,7 +816,7 @@ function AllSteps({ G, b, p, onOpen }) {
   const L = useL();
   const n = G.g.steps.length;
   return (
-    <AppDetails heading id="passos" icon="list" label={L.t("steps.title", { n, where: whereText(L, b, G) })} className="mt-4">
+    <AppDetails heading id="passos" icon="list" label={L.t("steps.title", { n, where: whereText(L, b, G) })} className="ge-details-quiet">
       <ol className="space-y-3">
         {G.g.steps.map((t, i) => (
           <li key={i} id={"passo-" + (i + 1)} className="flex gap-3">
@@ -827,7 +837,7 @@ function OtherModels({ b, family, onModel }) {
   const L = useL();
   if (b.other || b.families.length < 2) return null;
   return (
-    <nav aria-labelledby="outros-modelos" className="mt-6 print:hidden">
+    <nav aria-labelledby="outros-modelos" className="ge-others print:hidden">
       <h2 id="outros-modelos" className="text-sm font-bold uppercase tracking-[.08em] text-[color:var(--ge-ink)]">{L.t("models.others", { brand: b.name })}</h2>
       <ul className="mt-1 flex flex-wrap gap-x-4">
         {b.families.map((x, i) => i === family ? null : (
@@ -853,7 +863,7 @@ function BrandIndex({ onBrand }) {
   const L = useL();
   const list = useMemo(() => [...BRANDS].sort((x, y) => x.name.localeCompare(y.name, "pt")), []);
   return (
-    <AppDetails heading icon="list" label={L.t("index.title", { n: BRANDS.length })} className="mt-4">
+    <AppDetails heading icon="list" label={L.t("index.title", { n: BRANDS.length })} className="ge-details-quiet">
       <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
         {list.map(x => <li key={x.name}><RouteLink href={brandPath(x.name)} onNav={() => onBrand(x.name)} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{x.name}</RouteLink></li>)}
       </ul>
@@ -1015,7 +1025,6 @@ function fmtMin(L, mins, short = false) {
   if (!h) return L.t("time.m", { m });
   return L.t(short ? "time.hmShort" : "time.hm", { h, m: String(m).padStart(2, "0") });
 }
-const span2 = (L, [a, b], f) => (a === b ? f(a) : L.t("ct.range", { a: f(a), b: f(b) }));
 const spanDash = ([a, b], f) => (a === b ? f(a) : f(a) + "–" + f(b));
 /* Intervalos compactos nas tabelas: «60–80 kWh», «3,94–5,25 €» (a unidade só no fim, se vier depois do número) */
 function spanUnit([a, b], f) {
@@ -1045,17 +1054,17 @@ function useTip() {
   };
 }
 /* Linha com «i»: o texto da explicação abre por baixo, alinhado à esquerda da linha */
-function InfoLine({ id, label, title, tip, children, className }) {
+function InfoLine({ id, label, title, tip, children, className, as: Tag = "p" }) {
   const t = useTip();
   return (
     <div ref={t.ref} className="relative inline-flex max-w-full">
-      <p className={cx("inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1", className)} {...t.line}>
+      <Tag className={cx("inline-flex max-w-full items-center gap-x-2 gap-y-1", Tag === "p" && "flex-wrap", className)} {...t.line}>
         {children}
         <button type="button" aria-label={label} aria-describedby={id} {...t.button}
           className="ge-focus flex h-11 w-11 flex-none items-center justify-center rounded-full text-[color:var(--ge-blue)] hover:bg-[color:var(--ge-soft)]">
           <Icon n="info" className="h-6 w-6" />
         </button>
-      </p>
+      </Tag>
       <span id={id} role="tooltip" className={cx("absolute left-0 top-full z-30 w-[min(26rem,calc(100vw-2.5rem))] pt-2", t.open ? "block" : "hidden")}>
         <span className="ge-in block rounded-2xl bg-[color:var(--ge-ink)] p-4 text-left text-sm leading-relaxed text-white shadow-[var(--sh-3)]">
           <b className="block text-base">{title}</b>{tip}
@@ -1084,6 +1093,7 @@ function Fit({ fit, className }) {
 /* Bloco «Quanto custa e quanto tempo demora carregar o {modelo}?» (ecrã Horário da página do modelo).
    Sem dados da EV Database para o modelo, o bloco não aparece. */
 /* Asterisco só quando a tabela mistura valores da EV Database e estimativas; se tudo é estimativa, basta a nota */
+const hasCharge = (b, f, H) => !!(b && f && familyCharging(b, f, SPECS, H.day));
 const mixedEstimates = times => times.some(t => t && t.estimate) && times.some(t => t && !t.estimate);
 function ChargeBlock({ b, f, family, onTopic }) {
   const L = useL(), H = useHours();
@@ -1091,30 +1101,41 @@ function ChargeBlock({ b, f, family, onTopic }) {
   if (!sum) return null;
   const car = seoModel(b.name, family) || b.name + " " + famName(L, b, f);
   const time = m => fmtMin(L, m);
-  const mixed = mixedEstimates(sum.rows.flatMap(r => Object.values(r.times)));
+  const main = POINTS.find(p => p.key === "1x32") || POINTS[0];
+  /* Versões repetidas (mesmo nome e mesmos valores) aparecem uma só vez */
+  const rows = [], seen = new Set();
+  for (const r of sum.rows) { const key = [r.label, r.usableKWh, r.cost, r.times[main.key]?.min].join("|"); if (!seen.has(key)) { seen.add(key); rows.push(r); } }
+  const mixed = mixedEstimates(rows.map(r => r.times[main.key]));
   const mark = t => (mixed && t && t.estimate ? <sup aria-hidden="true">*</sup> : null);
   return (
-    <section id="custo-tempo" aria-labelledby="tct" className="ge-card mt-4 scroll-mt-[calc(var(--hdr)+1rem)] p-4 sm:p-5">
-      <h2 id="tct" className="text-lg font-black leading-tight">{L.t("ct.title", { car })}</h2>
-      <InfoLine id="tipCt" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="mt-2 text-[1.02rem] font-semibold">
-        <span><Moon className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" /><Tx k={sum.time ? "ct.summary" : "ct.summaryCost"} plain
-          vars={{ cost: <b className="font-black tabular-nums text-[color:var(--ge-blue)]">{span2(L, sum.cost, L.eur)}</b>, time: sum.time && <b className="font-black tabular-nums text-[color:var(--ge-blue)]">{span2(L, sum.time, time)}</b>, kw: L.kw(7.4) }} /></span>
+    <section id="custo-tempo" aria-labelledby="tct" className="ge-card ge-panel scroll-mt-[calc(var(--hdr)+1rem)]">
+      <InfoLine as="div" id="tipCt" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="-my-1.5 gap-x-1">
+        <h2 id="tct" className="ge-panel-title min-w-0">{L.t("ct.titleShort")}</h2>
       </InfoLine>
-      {sum.fit && <p className="mt-1"><Fit fit={sum.fit} /></p>}
-      <AppDetails label={L.t(sum.rows.length > 1 ? "ct.detail" : "ct.detailOne")} icon="list" className="mt-3">
-        <table className="ge-rtable">
+      <p className="ge-hint mt-1">{L.t("ct.lead", { car })} {L.t("ct.indicative")}.</p>
+      <div className="ge-stats mt-4">
+        <div className="ge-stat">
+          <p className="ge-stat-label"><Moon />{L.t("ct.statCost")}</p>
+          <p className="ge-stat-value">{spanUnit(sum.cost, L.eur)}</p>
+        </div>
+        {sum.time && <div className="ge-stat">
+          <p className="ge-stat-label"><Icon n="clock" className="mr-1 inline-block h-[1.05em] w-[1.05em] align-[-0.16em]" />{L.t("ct.statTime", { kw: L.kw(7.4) })}</p>
+          <p className="ge-stat-value">{spanUnit(sum.time, time)}</p>
+        </div>}
+      </div>
+      {sum.fit && <p className="mt-3"><Fit fit={sum.fit} /></p>}
+      <AppDetails label={L.t(rows.length > 1 ? "ct.detail" : "ct.detailOne")} icon="list" className="ge-details-quiet mt-3">
+        <table className="ge-rtable ge-rtable--compact">
           <caption className="sr-only">{L.t("ct.tableCaption", { car })}</caption>
           <thead><tr>
-            <th scope="col">{L.t("ct.colVersion")}</th><th scope="col">{L.t("ct.colBattery")}</th><th scope="col">{L.t("ct.colCost")}</th>
-            {POINTS.map(p => <th key={p.key} scope="col">{L.t(POINT_KEYS[p.key])}</th>)}
+            <th scope="col">{L.t("ct.colVersion")}</th><th scope="col">{L.t("ct.colCostShort")}</th><th scope="col">{L.t(POINT_KEYS[main.key])}</th>
           </tr></thead>
           <tbody>
-            {sum.rows.map(r => (
+            {rows.map(r => (
               <tr key={r.id}>
                 <th scope="row">{r.label}</th>
-                <td data-label={L.t("ct.colBattery")}>{L.kwh(r.usableKWh)}</td>
-                <td data-label={L.t("ct.colCost")} className="font-bold">{L.eur(r.cost)}</td>
-                {POINTS.map(p => <td key={p.key} data-label={L.t(POINT_KEYS[p.key])}>{r.times[p.key] ? <>{fmtMin(L, r.times[p.key].min, true)}{mark(r.times[p.key])}</> : "—"}</td>)}
+                <td data-label={L.t("ct.colCostShort")} className="font-bold">{L.eur(r.cost)}</td>
+                <td data-label={L.t(POINT_KEYS[main.key])}>{r.times[main.key] ? <>{fmtMin(L, r.times[main.key].min, true)}{mark(r.times[main.key])}</> : "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -1122,11 +1143,10 @@ function ChargeBlock({ b, f, family, onTopic }) {
         <div className="mt-3 space-y-1 text-sm leading-relaxed text-[color:var(--ge-muted)]">
           {sum.estimate && <p>{mixed ? "* " : ""}{L.t("ct.estimate")}</p>}
           {sum.onePhase && <p>{L.t("ct.onePhase")}</p>}
-          <p>{L.t("ct.basis")}</p>
         </div>
-        <ul className="mt-3 flex flex-col items-start gap-x-5 sm:flex-row sm:flex-wrap">
-          <li><RouteLink href={topicPath("cost")} onNav={() => onTopic("cost")} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkCost")}</RouteLink></li>
+        <ul className="mt-2 flex flex-col items-start gap-x-5 sm:flex-row sm:flex-wrap">
           <li><RouteLink href={topicPath("time")} onNav={() => onTopic("time")} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkTime")}</RouteLink></li>
+          <li><RouteLink href={topicPath("cost")} onNav={() => onTopic("cost")} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkCost")}</RouteLink></li>
           <li><A href={OFFER.wallbox} onClick={() => track("wallbox", { origem: "modelo" })} className="inline-flex min-h-[44px] items-center">{L.t("ct.wallbox")}</A></li>
         </ul>
       </AppDetails>
@@ -1197,54 +1217,55 @@ function TopicPage({ topic, onModel, onTopic, onHome, titleRef }) {
   const B = v => <b className="font-black tabular-nums">{v}</b>;
   const ex = { kwh: L.kwh(60), e: L.kwh(energy(60)), price, v: L.eur(cost(60)) };
   const spanV = vazioSpan(H.day);
-  const h2 = "mt-7 text-[length:var(--fs-h3,1.35rem)] font-black leading-tight";
   const isCost = topic === "cost";
   const faqs = isCost ? ["c1", "c2", "c3"] : ["t1", "t2", "t3"];
   return (
     <section className="ge-flow-width ge-flow-content" aria-labelledby="active-title">
-      <div className="ge-card p-5 sm:p-8">
+      <div className="ge-card ge-panel ge-topic">
         <h1 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading">{L.t(isCost ? "seo.h1Cost" : "seo.h1Time")}</h1>
         <p className="ge-answer mt-3 max-w-[66ch]">
           {isCost ? <Tx k={summary ? "ct.answerCost" : "ct.answerCostNoData"} vars={{ price: B(price), a: summary && B(L.eur(summary.cost[0])), b: summary && B(L.eur(summary.cost[1])), v: B(per100) }} />
             : summary && summary.time ? <Tx k={"ct.answerTime." + summary.most} vars={{ a: B(fmtMin(L, summary.time[0])), b: B(fmtMin(L, summary.time[1])), kw: L.kw(7.4), kw2: L.kw(3.7) }} />
             : <Tx k="ct.answerTimeNoData" vars={{ kw: L.kw(7.4), kw2: L.kw(3.7) }} />}
         </p>
-        {summary && <InfoLine id="tipTopic" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="mt-1 text-sm font-semibold text-[color:var(--ge-muted)]">{L.t("ct.indicative")}</InfoLine>}
-
-        {isCost ? <>
-          <h2 className={h2}>{L.t("ct.h2How")}</h2>
-          <p className="mt-2 max-w-[66ch]">{L.t("ct.formula", { price })}</p>
-          <p className="mt-2 max-w-[66ch] rounded-2xl bg-[color:var(--ge-mint)] px-4 py-3 tabular-nums">{L.t("ct.example", ex)}</p>
-          <p className="mt-2 max-w-[66ch] text-sm text-[color:var(--ge-muted)]">{L.t("ct.excluded")}</p>
-        </> : <>
-          <h2 className={h2}>{L.t("ct.h2Depends")}</h2>
-          <ul className="mt-2 max-w-[66ch] list-disc space-y-1 pl-5">
-            {["d1", "d2", "d3", "d4", "d5"].map(k => <li key={k}><Tx k={"ct." + k} /></li>)}
-          </ul>
-          <p className="mt-2"><A href={OFFER.wallbox} onClick={() => track("wallbox", { origem: "quanto-tempo" })} className="inline-flex min-h-[44px] items-center">{L.t("ct.wallbox")}</A></p>
-        </>}
+        {summary && <InfoLine id="tipTopic" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="mt-2 text-sm font-semibold text-[color:var(--ge-muted)]">{L.t("ct.indicative")}</InfoLine>}
 
         {summary && <>
-          <h2 className={h2}>{L.t(isCost ? "ct.h2CostModels" : "ct.h2TimeModels")}</h2>
-          <p className="mt-1 text-sm text-[color:var(--ge-muted)]">{L.t(isCost ? "ct.tableNoteCost" : "ct.tableNoteTime", { kw: L.kw(7.4) })}</p>
+          <h2 className="ge-panel-title mt-8">{L.t(isCost ? "ct.h2CostModels" : "ct.h2TimeModels")}</h2>
+          <p className="ge-hint mt-1">{L.t(isCost ? "ct.tableNoteCost" : "ct.tableNoteTime", { kw: L.kw(7.4) })}</p>
           <ModelTable list={list} topic={topic} onModel={onModel} />
           {!isCost && list.some(x => Object.values(x.sum.points).some(t => t.estimate)) && <p className="mt-2 text-sm text-[color:var(--ge-muted)]">{mixedEstimates(list.flatMap(x => Object.values(x.sum.points))) ? "* " : ""}{L.t("ct.estimate")}</p>}
         </>}
 
-        <h2 className={h2}>{L.t(isCost ? "ct.h2Night" : "ct.h2Fits")}</h2>
-        <p className="mt-2 max-w-[66ch]">{isCost
-          ? <Tx k="ct.night" vars={{ s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />
-          : <Tx k="ct.fits" vars={{ d: fmtMin(L, spanV.diario), w: fmtMin(L, spanV.semanal), s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />}</p>
-        <HoursChange className="mt-3" />
-
-        <h2 className={h2}>{L.t("ct.h2Faq")}</h2>
-        <div className="mt-2 max-w-[66ch] space-y-3">
-          {faqs.map(k => (
-            <div key={k}>
-              <h3 className="font-bold">{L.t("ct.q." + k)}</h3>
-              <p className="leading-relaxed text-[color:var(--ge-muted)]">{L.t("ct.a." + k, { price, kw: L.kw(7.4), kw2: L.kw(3.7), kw3: L.kw(11) })}</p>
+        <div className="ge-more mt-8">
+          {isCost
+            ? <AppDetails heading icon="info" label={L.t("ct.h2How")} className="ge-details-quiet">
+              <p className="max-w-[66ch]">{L.t("ct.formula", { price })}</p>
+              <p className="mt-2 max-w-[66ch] rounded-2xl bg-[color:var(--ge-mint)] px-4 py-3 tabular-nums">{L.t("ct.example", ex)}</p>
+              <p className="mt-2 max-w-[66ch] text-sm text-[color:var(--ge-muted)]">{L.t("ct.excluded")}</p>
+            </AppDetails>
+            : <AppDetails heading icon="info" label={L.t("ct.h2Depends")} className="ge-details-quiet">
+              <ul className="max-w-[66ch] list-disc space-y-1 pl-5">
+                {["d1", "d2", "d3", "d4", "d5"].map(k => <li key={k}><Tx k={"ct." + k} /></li>)}
+              </ul>
+              <p className="mt-2"><A href={OFFER.wallbox} onClick={() => track("wallbox", { origem: "quanto-tempo" })} className="inline-flex min-h-[44px] items-center">{L.t("ct.wallbox")}</A></p>
+            </AppDetails>}
+          <AppDetails heading icon="clock" label={L.t(isCost ? "ct.h2Night" : "ct.h2Fits")} className="ge-details-quiet">
+            <p className="max-w-[66ch]">{isCost
+              ? <Tx k="ct.night" vars={{ s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />
+              : <Tx k="ct.fits" vars={{ d: fmtMin(L, spanV.diario), w: fmtMin(L, spanV.semanal), s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />}</p>
+            <HoursChange className="mt-3" />
+          </AppDetails>
+          <AppDetails heading icon="list" label={L.t("ct.h2Faq")} className="ge-details-quiet">
+            <div className="max-w-[66ch] space-y-3">
+              {faqs.map(k => (
+                <div key={k}>
+                  <h3 className="font-bold">{L.t("ct.q." + k)}</h3>
+                  <p className="leading-relaxed text-[color:var(--ge-muted)]">{L.t("ct.a." + k, { price, kw: L.kw(7.4), kw2: L.kw(3.7), kw3: L.kw(11) })}</p>
+                </div>
+              ))}
             </div>
-          ))}
+          </AppDetails>
         </div>
 
         <div className="mt-7 flex flex-col gap-2 border-t border-[color:var(--ge-line-soft)] pt-5 sm:flex-row sm:flex-wrap sm:items-center">
@@ -1374,8 +1395,6 @@ a.ge-brand-chip,a.ge-model-chip,a.ge-brand-list-item{text-decoration:none}
 .ge-flow-segment.is-active{border-color:var(--ge-green);color:var(--ge-blue);font-weight:900}
 .ge-guide-layout{display:grid;gap:.85rem}
 .ge-on-green.ge-link{text-decoration-color:currentColor}
-.ge-step-progress{height:6px;border-radius:var(--r-pill);overflow:hidden;background:var(--ge-line)}
-.ge-step-progress span{display:block;height:100%;border-radius:inherit;background:var(--ge-success);transition:width var(--dur-2) var(--ease)}
 .ge-step-index{width:44px;height:44px;border:1px solid var(--ge-line);border-radius:.85rem;background:#fff;color:var(--ge-blue);font-weight:800;font-variant-numeric:tabular-nums}
 .ge-step-index:hover{border-color:var(--ge-blue);background:var(--ge-soft)}
 .ge-step-index[aria-current=step]{background:var(--ge-mint);border-color:var(--ge-success);box-shadow:inset 0 0 0 1px var(--ge-success);color:var(--ge-ink)}
@@ -1400,6 +1419,62 @@ html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom));overflow-an
 @media (max-height:480px) and (orientation:landscape){.ge-flow-header,.ge-flow-actions{position:static}}
 @media print{.ge-flow-shell{background:#fff}.ge-flow-actions,.ge-flow-progress{display:none!important}}
 
+/* ---- Painéis simples (horário, custo, páginas de custo e tempo) ---- */
+.ge-panel{padding:clamp(1.05rem,2.6vw,1.75rem)}
+.ge-panel-title{font-size:var(--fs-h3);font-weight:900;line-height:1.15;color:var(--ge-ink)}
+.ge-panel-title:focus{outline:none}
+.ge-label{font-weight:700;font-size:1rem;line-height:1.3}
+.ge-hint{font-size:.95rem;line-height:1.45;color:var(--ge-muted)}
+.ge-hint--ink{color:#3A3648}
+.ge-seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;border-radius:1.15rem;background:var(--ge-soft);border:1px solid var(--ge-line-soft)}
+.ge-seg-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:.4rem .6rem;border-radius:.9rem;text-align:center;line-height:1.2;color:var(--ge-ink);cursor:pointer;transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
+.ge-seg-opt:hover{background:#fff}
+.ge-seg-opt[aria-checked=true]{background:var(--ge-ink);color:#fff}
+.ge-seg-main{font-weight:700;font-size:.98rem}
+.ge-seg-sub{margin-top:.15rem;font-size:.78rem;font-weight:600;color:var(--ge-muted)}
+.ge-seg-opt[aria-checked=true] .ge-seg-sub{color:rgba(255,255,255,.82)}
+.ge-times{display:grid;gap:.65rem}
+@media (min-width:480px){.ge-times{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.ge-time{border-radius:1.1rem;padding:.95rem 1.1rem;min-width:0}
+.ge-time--night{background:var(--ge-mint);border:1px solid #BDEBD8}
+.ge-time--day{background:var(--ge-soft);border:1px solid var(--ge-line-soft)}
+.ge-time-label{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.98rem;line-height:1.25}
+.ge-time-icon{flex:none;width:1.25rem;height:1.25rem}
+.ge-time-value{margin-top:.35rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;font-size:clamp(1.75rem,1.45rem + 1.1vw,2.25rem);color:var(--ge-ink);white-space:nowrap}
+.ge-time--day .ge-time-value{font-size:clamp(1.3rem,1.15rem + .6vw,1.6rem);color:#3A3648;white-space:normal}
+.ge-time-sub{margin-top:.3rem;font-size:.9rem;line-height:1.35;color:var(--ge-muted)}
+.ge-note{display:flex;align-items:flex-start;gap:.55rem;border-radius:.9rem;padding:.65rem .85rem;font-size:.95rem;line-height:1.45}
+.ge-note--warn{background:var(--ge-amber-bg);border:1px solid #F1DDAE;color:#3D3214}
+.ge-note--ok{background:var(--ge-mint);border:1px solid #BDEBD8}
+.ge-note-icon{flex:none;width:1.15rem;height:1.15rem;margin-top:.12rem;color:var(--ge-warning)}
+.ge-week{display:grid;gap:.65rem}
+@media (min-width:640px){.ge-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ge-week-col{border-radius:1rem;background:var(--ge-soft);padding:.9rem 1rem}
+.ge-week-head{font-weight:900}
+.ge-week-tag{margin-left:.4rem;font-size:.85rem;font-weight:600;color:var(--ge-muted)}
+.ge-week-row{display:flex;flex-direction:column;gap:.25rem}
+.ge-week-day{font-size:.92rem;color:var(--ge-muted)}
+.ge-week-h{border-radius:.5rem;background:#fff;padding:.05rem .5rem;font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums}
+@media (min-width:640px){.ge-week-row{flex-direction:row;align-items:baseline;gap:.75rem}.ge-week-day{width:6.5rem;flex:none}}
+.ge-sched-grid{display:grid;gap:1rem;align-items:start}
+.ge-sched-grid:not(.has-cost){max-width:760px}
+@media (min-width:1024px){.ge-sched-grid.has-cost{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1.5rem}}
+.ge-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+@media (max-width:379px){.ge-stats{grid-template-columns:1fr}}
+.ge-stat{min-width:0;border-radius:1rem;background:var(--ge-soft);padding:.85rem 1rem}
+.ge-stat-label{font-size:.9rem;font-weight:600;line-height:1.3;color:var(--ge-muted)}
+.ge-stat-value{margin-top:.3rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;font-size:clamp(1.2rem,1.05rem + .6vw,1.6rem);color:var(--ge-blue)}
+.ge-details-quiet{box-shadow:none}
+.ge-more{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.ge-sched-grid~.ge-more{max-width:760px}
+.ge-others{padding:.35rem .25rem 0}
+.ge-rtable--compact td,.ge-rtable--compact th{padding:.5rem .6rem}
+.ge-home-more{max-width:none}
+@media (max-width:767px){.ge-home-cost{margin-top:-.25rem}}
+@media (min-width:768px){
+  .ge-vehicle-layout{grid-template-areas:"intro pick" "cost pick" "pic pick" "more more";grid-template-rows:auto auto 1fr auto;row-gap:1.25rem}
+  .ge-vehicle-intro{grid-area:intro}.ge-home-cost{grid-area:cost}.ge-home-pic{grid-area:pic}.ge-home-pick{grid-area:pick}.ge-home-more{grid-area:more;margin-top:.75rem}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.ge *,.ge *::before,.ge *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{.ge header,.ge nav{position:static!important}}`;
 const UI_CSS = DEVICE_CSS + PAGE_CSS;
@@ -1558,7 +1633,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   const toModel = (brand, family) => move({ type: "brand", brand, family });
   const last = cur === n - 1;
   const actions = view === "schedule" ? {
-    back: L.t("flow.backVehicle"), forward: L.t(cur > 0 ? "flow.resumeGuide" : "flow.openGuide"), onBack: changeCar,
+    back: L.t("flow.backVehicle"), forward: L.t(cur > 0 ? "flow.resumeGuide" : "flow.openSteps"), onBack: changeCar,
     onForward: () => move({ type: "guide" }), status: carTitle,
   } : view === "guide" ? {
     back: L.t(cur === 0 ? "flow.backSchedule" : "step.prevShort"), forward: L.t(last ? "step.finishShort" : "step.nextShort"),
@@ -1600,34 +1675,42 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
                 <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-1.5">{view === "models" ? L.t("flow.modelTitle") : <Tx k="hero.title" vars={{ vz: <span className="text-[color:var(--ge-blue)]"><Moon />{L.t("hero.titleVz")}</span> }} plain />}</h2>
                 <p className="mt-2 max-w-[40ch] text-base leading-snug sm:text-lg">{L.t(view === "models" ? "flow.modelSub" : "hero.sub")}</p>
                 {view !== "models" && <>
-                  <p className="mt-2 text-sm font-semibold text-[color:var(--ge-ink)]">{L.t("seo.scope")}</p>
                   {lang === "pt" && suggestedLanguage && suggestedLanguage !== lang && <button type="button" onClick={() => changeLang(suggestedLanguage)} lang={langInfo(suggestedLanguage).html} className="ge-link ge-on-green ge-focus inline-flex min-h-[44px] items-center text-sm">{langInfo(suggestedLanguage).name} <span aria-hidden="true" className="ml-1">→</span></button>}
-                  <picture className="mt-4 hidden max-w-[390px] lg:block">
-                    <source media="(min-width: 1024px)" srcSet={IMG.hero} type="image/webp" />
-                    <img src={PIXEL} alt={L.t("hero.imgAlt")} width="727" height="473" fetchPriority="high" decoding="async" className="h-auto w-full object-contain" />
-                  </picture>
                 </>}
               </div>
-              <div className="min-w-0">
+              <div className="ge-home-pick min-w-0">
                 <div className="ge-card min-w-0 p-3.5 sm:p-5">
                   <CarSearch key={view + ":" + brandName + ":" + famIdx} inputRef={inputRef} onPick={pickBrand} onOther={pickOther} say={say} />
                   <BrandPicker b={b && !b.other ? b : null} f={f} onBrand={pickBrand} onModel={family => move({ type: "model", family })} onOther={pickOther} />
                   {view === "models" && f && <button type="button" className="ge-btn ge-btn--green mt-4 w-full" onClick={() => move({ type: "schedule" })}>{L.t("flow.withModel")}<Icon n="chevR" /></button>}
                 </div>
                 {page.type === "brand" && <BrandApp b={page.b} />}
-                {view !== "models" && <><div className="mt-4"><Cost100 /></div><TopicLinks onTopic={toTopic} className="mt-1" /><ChargingAnswers lang={lang} onChange={changeLang} /><BrandIndex onBrand={pickBrand} /></>}
               </div>
+              {view !== "models" && <div className="ge-home-cost min-w-0"><Cost100 /></div>}
+              {view !== "models" && <picture className="ge-home-pic hidden max-w-[390px] lg:block">
+                <source media="(min-width: 1024px)" srcSet={IMG.hero} type="image/webp" />
+                <img src={PIXEL} alt={L.t("hero.imgAlt")} width="727" height="473" fetchPriority="high" decoding="async" className="h-auto w-full object-contain" />
+              </picture>}
+              {view !== "models" && <div className="ge-more ge-home-more">
+                <TopicLinks onTopic={toTopic} />
+                <ChargingAnswers lang={lang} onChange={changeLang} />
+                <BrandIndex onBrand={pickBrand} />
+                <p className="ge-hint ge-hint--ink">{L.t("seo.scope")}</p>
+              </div>}
             </section>
           ) : view === "schedule" ? (
             <section className="ge-flow-width ge-flow-content" aria-labelledby="active-title">
               <VehicleTag {...{ b, f, photo, family: famIdx }} />
-              {b.other ? <p className="mt-2 max-w-[60ch] leading-snug text-[color:var(--ge-muted)]">{L.t("flow.scheduleSub")} {L.t("seo.scope")}</p> : <ModelAnswer {...{ b, f, family: famIdx, G }} />}
-              <h2 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading mt-4"><Moon />{L.t("flow.scheduleTitle")}</h2>
-              <div className="mt-4 sm:mt-5"><VazioPanel cyc={cyc} setCyc={cycle => move({ type: "cycle", cycle })} p={p} /></div>
-              {cyc === "semanal" && <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-[color:var(--ge-muted)]"><Tx k="flow.weeklyExample" vars={{ t: <Time>{p.s} → {p.e}</Time> }} /></p>}
-              <AllSteps {...{ G, b, p }} onOpen={() => move({ type: "guide", restart: true })} />
-              {!b.other && <ChargeBlock b={b} f={f} family={famIdx} onTopic={toTopic} />}
-              <OtherModels b={b} family={famIdx} onModel={otherModel} />
+              {b.other ? <p className="ge-answer mt-2 max-w-[62ch]">{L.t("flow.scheduleSub")}</p> : <ModelAnswer {...{ b, f, family: famIdx, G }} />}
+              <div className={cx("ge-sched-grid mt-4 sm:mt-6", !b.other && hasCharge(b, f, H) && "has-cost")}>
+                <ScheduleCard cyc={cyc} setCyc={cycle => move({ type: "cycle", cycle })} p={p} titleRef={titleRef} />
+                {!b.other && <ChargeBlock b={b} f={f} family={famIdx} onTopic={toTopic} />}
+              </div>
+              <div className="ge-more mt-6">
+                <AllSteps {...{ G, b, p }} onOpen={() => move({ type: "guide", restart: true })} />
+                <OtherModels b={b} family={famIdx} onModel={otherModel} />
+                {b.other && <p className="ge-hint ge-hint--ink">{L.t("seo.scope")}</p>}
+              </div>
             </section>
           ) : view === "guide" ? (
             <div className="ge-flow-width ge-flow-content">

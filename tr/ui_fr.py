@@ -208,7 +208,7 @@ UI.update({
     "flow.openGuide": 'Ouvrir le guide',
     "flow.backSchedule": 'Horaires',
     "flow.changeSchedule": 'Modifier les horaires',
-    "flow.resumeGuide": 'Reprendre le guide',
+    "flow.resumeGuide": 'Reprendre le guide'
 })
 
 UI.update({
@@ -231,7 +231,7 @@ UI.update({
     'seo.tariff': 'Découvrir le tarif Carregar em Casa',
     'seo.languages': 'Langues du guide',
     'seo.fallback': 'Sans JavaScript, consultez les réponses et les horaires sur cette page. La recherche par marque et modèle nécessite le guide interactif.',
-    'seo.ogAlt': 'Illustration Goldenergy d’une maison près d’un symbole de recharge électrique',
+    'seo.ogAlt': 'Illustration Goldenergy d’une maison près d’un symbole de recharge électrique'
 })
 
 # Linguagem simples nos títulos visíveis (feedback da direção, dez. 2026)
@@ -381,5 +381,21 @@ UI.update({
     "ct.a.t2": "Seulement si la voiture recharge en triphasé et si le logement dispose d'une alimentation triphasée. Sur une voiture monophasée, une wallbox triphasée de {kw3} recharge à {kw2} ; dans ce cas, une wallbox monophasée de {kw} est plus rapide.",
     "ct.q.t3": "Pourquoi les durées vont-elles de 20 % à 80 % ?",
     "ct.a.t3": "C'est la recharge la plus courante au quotidien. Au-delà de 80 %, beaucoup de voitures rechargent plus lentement : recharger jusqu'à 100 % prend donc plus de temps que le calcul simple.",
-    "ct.ctaGuide": "Programmer la recharge de la voiture",
+    "ct.ctaGuide": "Programmer la recharge de la voiture"
+})
+# Interface simplificada (dezembro de 2026): horário e custo em cartões
+UI.update({
+    "vz.cycleAsk": "Quel horaire figure sur la facture ?",
+    "vz.tileNight": "Recharger la nuit",
+    "vz.tag": "heures creuses, moins cher",
+    "fv.tileDay": "Éviter en journée",
+    "fv.tag": "heures pleines, plus cher",
+    "vz.weekendMore": "Le week-end, il y a davantage d’heures creuses.",
+    "vz.2027.short": "À partir du 1er janvier 2027, cela devient {t}. À ce moment-là, mettez à jour l’horaire dans l’app.",
+    "flow.openSteps": "Voir les étapes dans l’app",
+    "ct.titleShort": "Combien ça coûte et combien de temps ?",
+    "ct.lead": "Pour recharger la {car} de 20 % à 80 % de la batterie, la nuit.",
+    "ct.statCost": "Coût",
+    "ct.statTime": "Durée sur une wallbox de {kw}",
+    "ct.colCostShort": "Coût"
 })
