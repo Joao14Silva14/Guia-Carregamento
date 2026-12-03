@@ -5,7 +5,11 @@ import { BASE } from "./base.js";
 /* Estado do percurso. A URL só depende da marca e do modelo:
    /como-carregar/ · /como-carregar/{marca}/ · /como-carregar/{marca}/{modelo}/.
    O ciclo, o passo e o ecrã (horário, passos, conclusão) não criam URLs novas. */
-export const INITIAL = Object.freeze({ view: "vehicle", brand: "", family: -1, cycle: "diario", step: 0 });
+export const INITIAL = Object.freeze({ view: "vehicle", brand: "", family: -1, cycle: "diario", step: 0, topic: "" });
+/* Páginas de respostas (custo e tempo de carregamento): /como-carregar/quanto-custa/ e /como-carregar/quanto-tempo/ */
+export const TOPICS = { cost: "quanto-custa", time: "quanto-tempo" };
+const topicBySlug = Object.fromEntries(Object.entries(TOPICS).map(([k, v]) => [v, k]));
+export const topicPath = topic => BASE + TOPICS[topic] + "/";
 export const SECTIONS = ["vehicle", "schedule", "guide", "done"];
 export const OTHER_HASH = "#outra-marca";
 const brandsByName = new Map(BRANDS.map(b => [b.name, b]));
@@ -24,6 +28,7 @@ export function guideKey(brand, family) {
 
 /* Página (rota) a que corresponde um estado */
 export function pathFor(nav) {
+  if (nav.view === "topic" && TOPICS[nav.topic]) return topicPath(nav.topic);
   if (!nav.brand || nav.brand === "__other" || nav.view === "vehicle") return BASE;
   if (nav.family >= 0 && nav.view !== "models") return modelPath(nav.brand, nav.family);
   return brandPath(nav.brand);
@@ -38,6 +43,7 @@ export function navFromPath(pathname) {
   else return null;
   const parts = rest.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s).toLowerCase(); } catch (e) { return s.toLowerCase(); } });
   if (!parts.length) return INITIAL;
+  if (parts.length === 1 && topicBySlug[parts[0]]) return { ...INITIAL, view: "topic", topic: topicBySlug[parts[0]] };
   const b = brandBySlug.get(parts[0]);
   if (!b || parts.length > 2) return null;
   if (parts.length === 1) return { ...INITIAL, view: "models", brand: b.name };
@@ -63,6 +69,7 @@ export function fromHash(hash) {
 /* Todas as páginas publicadas (para o pré-render e o sitemap) */
 export function allRoutes() {
   const out = [{ type: "home", path: BASE, nav: INITIAL }];
+  for (const topic of Object.keys(TOPICS)) out.push({ type: "topic", topic, path: topicPath(topic), nav: navFromPath(topicPath(topic)) });
   for (const b of BRANDS) {
     out.push({ type: "brand", path: brandPath(b.name), nav: navFromPath(brandPath(b.name)), brand: b });
     b.families.forEach((f, i) => out.push({ type: "model", path: modelPath(b.name, i), nav: navFromPath(modelPath(b.name, i)), brand: b, family: f, index: i }));
@@ -80,7 +87,7 @@ export function transition(nav, action) {
         return transition(nav, { type: "clear" });
       }
       const family = action.family ?? (b.families.length === 1 ? 0 : -1);
-      return { ...nav, view: b.families[family] ? "schedule" : "models", brand: b.name, family, step: 0 };
+      return { ...nav, view: b.families[family] ? "schedule" : "models", brand: b.name, family, step: 0, topic: "" };
     }
     case "model": {
       const b = brandsByName.get(nav.brand);
@@ -91,7 +98,8 @@ export function transition(nav, action) {
     case "other":
       return nav.brand === "__other" && action.toggle
         ? transition(nav, { type: "clear" })
-        : { ...nav, view: "schedule", brand: "__other", family: -1, step: 0 };
+        : { ...nav, view: "schedule", brand: "__other", family: -1, step: 0, topic: "" };
+    case "topic": return TOPICS[action.topic] ? { ...INITIAL, cycle: nav.cycle, view: "topic", topic: action.topic } : nav;
     case "vehicle": return nav.brand && nav.brand !== "__other" ? { ...nav, view: "models", family: -1, step: 0 } : { ...INITIAL, cycle: nav.cycle };
     case "cycle": return nav.cycle === action.cycle ? nav : { ...nav, cycle: action.cycle };
     case "schedule": return { ...nav, view: "schedule" };

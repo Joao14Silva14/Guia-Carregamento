@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { BRANDS, GUIDES, ALIAS, TOP, norm, initials, logoUrl, photoFor, STORE, deviceHTML, DEVICE_CSS, themeFor, appLabel, SKIN, shotFor, CAR_SVG, LOGO, setMS, setDays, storeLinks } from "./engine.js";
 import { LANGS, langInfo, langFromQuery, savedLang, preferredLanguage, persistLang, fill, trHTML } from "./i18n/index.js";
-import { INITIAL, SECTIONS, OTHER_HASH, fromHash, navFromPath, pathFor, hashFor, brandPath, modelPath, seoBrand, seoModel, transition } from "./navigation.js";
-import { ERSE_URL, TARIFF_URL, FAQ_IDS, syncPageMetadata, pageOf, crumbs } from "./seo.js";
+import { INITIAL, SECTIONS, OTHER_HASH, fromHash, navFromPath, pathFor, hashFor, brandPath, modelPath, seoBrand, seoModel, transition, topicPath } from "./navigation.js";
+import { ERSE_URL, TARIFF_URL, WALLBOX_URL, FAQ_IDS, syncPageMetadata, pageOf, crumbs } from "./seo.js";
 import { BASE } from "./base.js";
+import { PRICE, priceWithVat } from "./offer.js";
+import { SPECS, POINTS, hasSpecs, familyCharging, siteCatalog, energy, cost, vazioSpan } from "./charging.js";
 import { hoursAt, lisbonDay } from "./hours.js";
 /*
  * Goldenergy · Guia para programar o carregamento do carro elétrico nas horas de vazio — INTERFACE
@@ -15,9 +17,7 @@ import { hoursAt, lisbonDay } from "./hours.js";
    Valores de goldenergy.pt/mobilidade-eletrica/carregar-em-casa (17-11-2026). VALIDAR com Marketing/Jurídico antes de publicar.
    Os textos das notas legais estão em i18n (chaves offer.*). */
 const OFFER = {
-  precoNum: 0.0889,   /* €/kWh no vazio, sem IVA */
-  consumo100: 15,     /* kWh aos 100 km, consumo médio assumido */
-  iva: 0.23,
+  ...PRICE,           /* preço, IVA e consumo médio: src/offer.js */
   descontoClientes: "+35%",
   telefone: "800 501 070",
   telefoneHref: "tel:+351800501070",
@@ -25,6 +25,7 @@ const OFFER = {
   pagina: TARIFF_URL,
   precosPdf: "https://goldenergy.pt/resources/data/website/documentos/precos_lp_carregar_em_casa.pdf",
   solar: "https://goldenergy.pt/paineis-solares/",
+  wallbox: WALLBOX_URL,
 };
 const IMG = { hero: BASE + "img/electric-love-casa.webp" };
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
@@ -58,12 +59,18 @@ function makeI18n(lang, dict, pt) {
   const t = (k, vars) => fill(ui[k] != null ? ui[k] : pui[k] != null ? pui[k] : k, vars);
   const nf = (() => { try { return new Intl.NumberFormat(info.num, { style: "currency", currency: "EUR" }); } catch (e) { return null; } })();
   const nfx = (() => { try { return new Intl.NumberFormat(info.num, { minimumFractionDigits: 4, maximumFractionDigits: 4 }); } catch (e) { return null; } })();
+  const nf1 = (() => { try { return new Intl.NumberFormat(info.num, { maximumFractionDigits: 1 }); } catch (e) { return null; } })();
+  const df = (() => { try { return new Intl.DateTimeFormat(info.num, { month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) { return null; } })();
+  const n1 = x => (nf1 ? nf1.format(x) : String(Math.round(x * 10) / 10).replace(".", ","));
   return {
     lang, info, t, m: lang === "pt" ? null : m,
     tg: s => (s && g[s] != null ? g[s] : s),
     tm: s => (s && m[s] != null ? m[s] : s),
     eur: x => (nf ? nf.format(x) : x.toFixed(2).replace(".", ",") + " €"),
     num4: x => (nfx ? nfx.format(x) : String(x)),
+    kw: x => n1(x) + "\u00a0kW",
+    kwh: x => n1(x) + "\u00a0kWh",
+    month: iso => (iso && df ? df.format(new Date(iso + "T12:00:00Z")) : iso || ""),
     vz: VZ[lang] || VZ.pt,
     days: String(t("mock.days")).split(","),
   };
@@ -498,39 +505,14 @@ function CarSearch({ onPick, onOther, inputRef, say }) {
 /* ===================== Custo aos 100 km (com explicação) ===================== */
 function Cost100() {
   const L = useL();
-  const [hover, setHover] = useState(false), [focus, setFocus] = useState(false), [pin, setPin] = useState(false);
-  const open = hover || focus || pin;
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = () => { setHover(false); setFocus(false); setPin(false); };
-    const onDoc = e => { if (ref.current && !ref.current.contains(e.target)) close(); };
-    const onKey = e => { if (e.key === "Escape") close(); };
-    document.addEventListener("pointerdown", onDoc); document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); };
-  }, [open]);
-  const isKbd = el => { try { return el.matches(":focus-visible"); } catch (e) { return true; } };
   const v = L.eur(OFFER.consumo100 * OFFER.precoNum * (1 + OFFER.iva));
   const calc = L.t("cost.calc", { kwh: OFFER.consumo100, price: L.num4(OFFER.precoNum) + " €/kWh", vat: Math.round(OFFER.iva * 100), v });
   return (
-    <div ref={ref} className="relative inline-flex max-w-full">
-      <p className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white/80 py-1.5 pl-4 pr-1.5 text-[1.02rem] font-semibold text-[color:var(--ge-ink)]"
-        onPointerEnter={e => e.pointerType === "mouse" && setHover(true)} onPointerLeave={e => e.pointerType === "mouse" && setHover(false)}>
-        <Tx k="cost.lead" vars={{ v: <b className="text-2xl font-black tabular-nums text-[color:var(--ge-blue)]">{v}</b> }} />
-        <button type="button" aria-label={L.t("cost.how")} aria-describedby="tipCusto" aria-expanded={open}
-          onClick={() => setPin(x => !x)} onFocus={e => isKbd(e.currentTarget) && setFocus(true)} onBlur={() => setFocus(false)}
-          className="ge-focus flex h-11 w-11 flex-none items-center justify-center rounded-full text-[color:var(--ge-blue)] hover:bg-white">
-          <Icon n="info" className="h-6 w-6" />
-        </button>
-      </p>
-      <span id="tipCusto" role="tooltip" className={cx("absolute left-0 top-full z-30 w-[min(26rem,calc(100vw-2.5rem))] pt-2", open ? "block" : "hidden")}>
-        <span className="ge-in block rounded-2xl bg-[color:var(--ge-ink)] p-4 text-left text-sm leading-relaxed text-white shadow-[var(--sh-3)]">
-          <b className="block text-base">{L.t("cost.howTitle")}</b>
-          <span className="mt-1 block font-semibold tabular-nums text-[color:var(--ge-green)]">{calc}</span>
-          <span className="mt-1 block text-white/85">{L.t("cost.note", { kwh: OFFER.consumo100 })}</span>
-        </span>
-      </span>
-    </div>
+    <InfoLine id="tipCusto" label={L.t("cost.how")} title={L.t("cost.howTitle")}
+      tip={<><span className="mt-1 block font-semibold tabular-nums text-[color:var(--ge-green)]">{calc}</span><span className="mt-1 block text-white/85">{L.t("cost.note", { kwh: OFFER.consumo100 })}</span></>}
+      className="rounded-2xl bg-white/80 py-1.5 pl-4 pr-1.5 text-[1.02rem] font-semibold text-[color:var(--ge-ink)]">
+      <Tx k="cost.lead" vars={{ v: <b className="text-2xl font-black tabular-nums text-[color:var(--ge-blue)]">{v}</b> }} />
+    </InfoLine>
   );
 }
 
@@ -1025,6 +1007,256 @@ function Promo() {
     </section>
   );
 }
+/* ===================== Custo e tempo de carregamento (dados EV Database: src/data/ev-specs.js) ===================== */
+/* Duração: «4 h 50 min» (texto) ou «4 h 50» (tabelas) */
+function fmtMin(L, mins, short = false) {
+  const h = Math.floor(mins / 60), m = mins % 60;
+  if (!m) return L.t("time.h", { h });
+  if (!h) return L.t("time.m", { m });
+  return L.t(short ? "time.hmShort" : "time.hm", { h, m: String(m).padStart(2, "0") });
+}
+const span2 = (L, [a, b], f) => (a === b ? f(a) : L.t("ct.range", { a: f(a), b: f(b) }));
+const spanDash = ([a, b], f) => (a === b ? f(a) : f(a) + "–" + f(b));
+/* Intervalos compactos nas tabelas: «60–80 kWh», «3,94–5,25 €» (a unidade só no fim, se vier depois do número) */
+function spanUnit([a, b], f) {
+  if (a === b) return f(a);
+  const fa = f(a), fb = f(b), unit = /(\s|\u00a0)\S+$/.exec(fb);
+  return unit && fa.endsWith(unit[0]) ? fa.slice(0, -unit[0].length) + "–" + fb : fa + "–" + fb;
+}
+
+/* Abre ao passar o rato, ao focar com o teclado ou ao tocar; fecha com Esc ou ao tocar fora */
+function useTip() {
+  const [hover, setHover] = useState(false), [focus, setFocus] = useState(false), [pin, setPin] = useState(false);
+  const open = hover || focus || pin;
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = () => { setHover(false); setFocus(false); setPin(false); };
+    const onDoc = e => { if (ref.current && !ref.current.contains(e.target)) close(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("pointerdown", onDoc); document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const isKbd = el => { try { return el.matches(":focus-visible"); } catch (e) { return true; } };
+  return {
+    ref, open,
+    line: { onPointerEnter: e => e.pointerType === "mouse" && setHover(true), onPointerLeave: e => e.pointerType === "mouse" && setHover(false) },
+    button: { "aria-expanded": open, onClick: () => setPin(x => !x), onFocus: e => isKbd(e.currentTarget) && setFocus(true), onBlur: () => setFocus(false) },
+  };
+}
+/* Linha com «i»: o texto da explicação abre por baixo, alinhado à esquerda da linha */
+function InfoLine({ id, label, title, tip, children, className }) {
+  const t = useTip();
+  return (
+    <div ref={t.ref} className="relative inline-flex max-w-full">
+      <p className={cx("inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1", className)} {...t.line}>
+        {children}
+        <button type="button" aria-label={label} aria-describedby={id} {...t.button}
+          className="ge-focus flex h-11 w-11 flex-none items-center justify-center rounded-full text-[color:var(--ge-blue)] hover:bg-[color:var(--ge-soft)]">
+          <Icon n="info" className="h-6 w-6" />
+        </button>
+      </p>
+      <span id={id} role="tooltip" className={cx("absolute left-0 top-full z-30 w-[min(26rem,calc(100vw-2.5rem))] pt-2", t.open ? "block" : "hidden")}>
+        <span className="ge-in block rounded-2xl bg-[color:var(--ge-ink)] p-4 text-left text-sm leading-relaxed text-white shadow-[var(--sh-3)]">
+          <b className="block text-base">{title}</b>{tip}
+        </span>
+      </span>
+    </div>
+  );
+}
+/* Explicação do cálculo (o mesmo texto no bloco do modelo e nas páginas de custo e tempo) */
+function ChargeInfo() {
+  const L = useL();
+  const date = L.month(SPECS.fetchedAt);
+  return <span className="mt-1 block text-white/85">{L.t(date ? "ct.info" : "ct.infoNoDate", { price: L.num4(OFFER.precoNum) + " €/kWh", vat: Math.round(OFFER.iva * 100), date })}</span>;
+}
+const POINT_KEYS = { "1x16": "ct.p37", "1x32": "ct.p74", "3x16": "ct.p11" };
+const FIT_ICON = { night: "check", dailyNight: "check", more: "info" };
+function Fit({ fit, className }) {
+  const L = useL();
+  if (!fit) return null;
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 font-semibold", fit === "more" ? "text-[color:var(--ge-warning)]" : "text-[color:var(--ge-success)]", className)}>
+      <Icon n={FIT_ICON[fit]} className="h-4 w-4 flex-none" />{L.t("ct.fit." + fit)}
+    </span>
+  );
+}
+/* Bloco «Quanto custa e quanto tempo demora carregar o {modelo}?» (ecrã Horário da página do modelo).
+   Sem dados da EV Database para o modelo, o bloco não aparece. */
+/* Asterisco só quando a tabela mistura valores da EV Database e estimativas; se tudo é estimativa, basta a nota */
+const mixedEstimates = times => times.some(t => t && t.estimate) && times.some(t => t && !t.estimate);
+function ChargeBlock({ b, f, family, onTopic }) {
+  const L = useL(), H = useHours();
+  const sum = useMemo(() => (b && f ? familyCharging(b, f, SPECS, H.day) : null), [b, f, H.day]);
+  if (!sum) return null;
+  const car = seoModel(b.name, family) || b.name + " " + famName(L, b, f);
+  const time = m => fmtMin(L, m);
+  const mixed = mixedEstimates(sum.rows.flatMap(r => Object.values(r.times)));
+  const mark = t => (mixed && t && t.estimate ? <sup aria-hidden="true">*</sup> : null);
+  return (
+    <section id="custo-tempo" aria-labelledby="tct" className="ge-card mt-4 scroll-mt-[calc(var(--hdr)+1rem)] p-4 sm:p-5">
+      <h2 id="tct" className="text-lg font-black leading-tight">{L.t("ct.title", { car })}</h2>
+      <InfoLine id="tipCt" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="mt-2 text-[1.02rem] font-semibold">
+        <span><Moon className="mr-1.5 inline-block h-5 w-5 align-[-0.15em]" /><Tx k={sum.time ? "ct.summary" : "ct.summaryCost"} plain
+          vars={{ cost: <b className="font-black tabular-nums text-[color:var(--ge-blue)]">{span2(L, sum.cost, L.eur)}</b>, time: sum.time && <b className="font-black tabular-nums text-[color:var(--ge-blue)]">{span2(L, sum.time, time)}</b>, kw: L.kw(7.4) }} /></span>
+      </InfoLine>
+      {sum.fit && <p className="mt-1"><Fit fit={sum.fit} /></p>}
+      <AppDetails label={L.t(sum.rows.length > 1 ? "ct.detail" : "ct.detailOne")} icon="list" className="mt-3">
+        <table className="ge-rtable">
+          <caption className="sr-only">{L.t("ct.tableCaption", { car })}</caption>
+          <thead><tr>
+            <th scope="col">{L.t("ct.colVersion")}</th><th scope="col">{L.t("ct.colBattery")}</th><th scope="col">{L.t("ct.colCost")}</th>
+            {POINTS.map(p => <th key={p.key} scope="col">{L.t(POINT_KEYS[p.key])}</th>)}
+          </tr></thead>
+          <tbody>
+            {sum.rows.map(r => (
+              <tr key={r.id}>
+                <th scope="row">{r.label}</th>
+                <td data-label={L.t("ct.colBattery")}>{L.kwh(r.usableKWh)}</td>
+                <td data-label={L.t("ct.colCost")} className="font-bold">{L.eur(r.cost)}</td>
+                {POINTS.map(p => <td key={p.key} data-label={L.t(POINT_KEYS[p.key])}>{r.times[p.key] ? <>{fmtMin(L, r.times[p.key].min, true)}{mark(r.times[p.key])}</> : "—"}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-3 space-y-1 text-sm leading-relaxed text-[color:var(--ge-muted)]">
+          {sum.estimate && <p>{mixed ? "* " : ""}{L.t("ct.estimate")}</p>}
+          {sum.onePhase && <p>{L.t("ct.onePhase")}</p>}
+          <p>{L.t("ct.basis")}</p>
+        </div>
+        <ul className="mt-3 flex flex-col items-start gap-x-5 sm:flex-row sm:flex-wrap">
+          <li><RouteLink href={topicPath("cost")} onNav={() => onTopic("cost")} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkCost")}</RouteLink></li>
+          <li><RouteLink href={topicPath("time")} onNav={() => onTopic("time")} className="ge-link ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkTime")}</RouteLink></li>
+          <li><A href={OFFER.wallbox} onClick={() => track("wallbox", { origem: "modelo" })} className="inline-flex min-h-[44px] items-center">{L.t("ct.wallbox")}</A></li>
+        </ul>
+      </AppDetails>
+    </section>
+  );
+}
+/* Ligações para as páginas de custo e tempo (só quando há dados) */
+function TopicLinks({ onTopic, className }) {
+  const L = useL();
+  if (!hasSpecs()) return null;
+  return (
+    <nav aria-label={L.t("ct.navLabel")} className={cx("flex flex-wrap gap-x-5", className)}>
+      <RouteLink href={topicPath("cost")} onNav={() => onTopic("cost")} className="ge-link ge-on-green ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkCostAll")}</RouteLink>
+      <RouteLink href={topicPath("time")} onNav={() => onTopic("time")} className="ge-link ge-on-green ge-focus inline-flex min-h-[44px] items-center">{L.t("ct.linkTimeAll")}</RouteLink>
+    </nav>
+  );
+}
+/* Filtro por marca + tabela de modelos (em telemóvel, cada linha passa a cartão) */
+function ModelTable({ list, topic, onModel }) {
+  const L = useL();
+  const mixed = useMemo(() => mixedEstimates(list.flatMap(x => Object.values(x.sum.points))), [list]);
+  const [brand, setBrand] = useState("");
+  const brands = useMemo(() => [...new Set(list.map(x => x.brand.name))], [list]);
+  const rows = brand ? list.filter(x => x.brand.name === brand) : list;
+  const name = x => seoModel(x.brand.name, x.index) || x.brand.name + " " + famName(L, x.brand, x.family);
+  const cols = topic === "cost"
+    ? [L.t("ct.colBattery"), L.t("ct.colCost")]
+    : [...POINTS.map(p => L.t(POINT_KEYS[p.key])), L.t("ct.colFit")];
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label htmlFor={"f-" + topic} className="font-bold">{L.t("ct.filter")}</label>
+        <select id={"f-" + topic} value={brand} onChange={e => setBrand(e.target.value)} className="ge-focus min-h-[44px] rounded-xl border border-[color:var(--ge-line)] bg-white px-3 font-semibold">
+          <option value="">{L.t("ct.allBrands", { n: brands.length })}</option>
+          {brands.map(n => <option key={n} value={n}>{n}</option>)}
+        </select>
+        <span aria-live="polite" className="text-sm text-[color:var(--ge-muted)]">{L.t(rows.length === 1 ? "ct.count1" : "ct.count", { n: rows.length })}</span>
+      </div>
+      <div className="mt-3">
+        <table id="tabela-modelos" className="ge-rtable">
+          <caption className="sr-only">{L.t(topic === "cost" ? "ct.h2CostModels" : "ct.h2TimeModels")}</caption>
+          <thead><tr><th scope="col">{L.t("ct.colModel")}</th>{cols.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(x => (
+              <tr key={x.brand.name + x.index}>
+                <th scope="row"><RouteLink href={modelPath(x.brand.name, x.index)} onNav={() => onModel(x.brand.name, x.index)} className="ge-link ge-focus">{name(x)}</RouteLink></th>
+                {topic === "cost" ? <>
+                  <td data-label={cols[0]}>{spanUnit(x.sum.usable, L.kwh)}</td>
+                  <td data-label={cols[1]} className="font-bold">{spanUnit(x.sum.cost, L.eur)}</td>
+                </> : <>
+                  {POINTS.map((p, i) => { const t = x.sum.points[p.key]; return <td key={p.key} data-label={cols[i]}>{t ? <>{spanDash(t.min, m => fmtMin(L, m, true))}{mixed && t.estimate ? <sup aria-hidden="true">*</sup> : null}</> : "—"}</td>; })}
+                  <td data-label={cols[3]}><Fit fit={x.sum.fit} className="text-sm" /></td>
+                </>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+/* Páginas /quanto-custa/ e /quanto-tempo/: resposta direta, como se calcula, tabela por modelo, horas de vazio, perguntas */
+function TopicPage({ topic, onModel, onTopic, onHome, titleRef }) {
+  const L = useL(), H = useHours();
+  const { list, summary } = siteCatalog(BRANDS, H.day);
+  const price = L.num4(priceWithVat()) + " €/kWh";
+  const per100 = L.eur(OFFER.consumo100 * priceWithVat());
+  const B = v => <b className="font-black tabular-nums">{v}</b>;
+  const ex = { kwh: L.kwh(60), e: L.kwh(energy(60)), price, v: L.eur(cost(60)) };
+  const spanV = vazioSpan(H.day);
+  const h2 = "mt-7 text-[length:var(--fs-h3,1.35rem)] font-black leading-tight";
+  const isCost = topic === "cost";
+  const faqs = isCost ? ["c1", "c2", "c3"] : ["t1", "t2", "t3"];
+  return (
+    <section className="ge-flow-width ge-flow-content" aria-labelledby="active-title">
+      <div className="ge-card p-5 sm:p-8">
+        <h1 ref={titleRef} id="active-title" tabIndex={-1} className="ge-screen-heading">{L.t(isCost ? "seo.h1Cost" : "seo.h1Time")}</h1>
+        <p className="ge-answer mt-3 max-w-[66ch]">
+          {isCost ? <Tx k={summary ? "ct.answerCost" : "ct.answerCostNoData"} vars={{ price: B(price), a: summary && B(L.eur(summary.cost[0])), b: summary && B(L.eur(summary.cost[1])), v: B(per100) }} />
+            : summary && summary.time ? <Tx k={"ct.answerTime." + summary.most} vars={{ a: B(fmtMin(L, summary.time[0])), b: B(fmtMin(L, summary.time[1])), kw: L.kw(7.4), kw2: L.kw(3.7) }} />
+            : <Tx k="ct.answerTimeNoData" vars={{ kw: L.kw(7.4), kw2: L.kw(3.7) }} />}
+        </p>
+        {summary && <InfoLine id="tipTopic" label={L.t("ct.how")} title={L.t("cost.howTitle")} tip={<ChargeInfo />} className="mt-1 text-sm font-semibold text-[color:var(--ge-muted)]">{L.t("ct.indicative")}</InfoLine>}
+
+        {isCost ? <>
+          <h2 className={h2}>{L.t("ct.h2How")}</h2>
+          <p className="mt-2 max-w-[66ch]">{L.t("ct.formula", { price })}</p>
+          <p className="mt-2 max-w-[66ch] rounded-2xl bg-[color:var(--ge-mint)] px-4 py-3 tabular-nums">{L.t("ct.example", ex)}</p>
+          <p className="mt-2 max-w-[66ch] text-sm text-[color:var(--ge-muted)]">{L.t("ct.excluded")}</p>
+        </> : <>
+          <h2 className={h2}>{L.t("ct.h2Depends")}</h2>
+          <ul className="mt-2 max-w-[66ch] list-disc space-y-1 pl-5">
+            {["d1", "d2", "d3", "d4", "d5"].map(k => <li key={k}><Tx k={"ct." + k} /></li>)}
+          </ul>
+          <p className="mt-2"><A href={OFFER.wallbox} onClick={() => track("wallbox", { origem: "quanto-tempo" })} className="inline-flex min-h-[44px] items-center">{L.t("ct.wallbox")}</A></p>
+        </>}
+
+        {summary && <>
+          <h2 className={h2}>{L.t(isCost ? "ct.h2CostModels" : "ct.h2TimeModels")}</h2>
+          <p className="mt-1 text-sm text-[color:var(--ge-muted)]">{L.t(isCost ? "ct.tableNoteCost" : "ct.tableNoteTime", { kw: L.kw(7.4) })}</p>
+          <ModelTable list={list} topic={topic} onModel={onModel} />
+          {!isCost && list.some(x => Object.values(x.sum.points).some(t => t.estimate)) && <p className="mt-2 text-sm text-[color:var(--ge-muted)]">{mixedEstimates(list.flatMap(x => Object.values(x.sum.points))) ? "* " : ""}{L.t("ct.estimate")}</p>}
+        </>}
+
+        <h2 className={h2}>{L.t(isCost ? "ct.h2Night" : "ct.h2Fits")}</h2>
+        <p className="mt-2 max-w-[66ch]">{isCost
+          ? <Tx k="ct.night" vars={{ s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />
+          : <Tx k="ct.fits" vars={{ d: fmtMin(L, spanV.diario), w: fmtMin(L, spanV.semanal), s: <Time>{H.diario[0]}</Time>, e: <Time>{H.diario[1]}</Time>, ws: <Time>{H.semanal[0]}</Time>, we: <Time>{H.semanal[1]}</Time> }} />}</p>
+        <HoursChange className="mt-3" />
+
+        <h2 className={h2}>{L.t("ct.h2Faq")}</h2>
+        <div className="mt-2 max-w-[66ch] space-y-3">
+          {faqs.map(k => (
+            <div key={k}>
+              <h3 className="font-bold">{L.t("ct.q." + k)}</h3>
+              <p className="leading-relaxed text-[color:var(--ge-muted)]">{L.t("ct.a." + k, { price, kw: L.kw(7.4), kw2: L.kw(3.7), kw3: L.kw(11) })}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-7 flex flex-col gap-2 border-t border-[color:var(--ge-line-soft)] pt-5 sm:flex-row sm:flex-wrap sm:items-center">
+          <RouteLink href={BASE} onNav={onHome} className="ge-btn ge-btn--green">{L.t("ct.ctaGuide")}<Icon n="chevR" /></RouteLink>
+          <RouteLink href={topicPath(isCost ? "time" : "cost")} onNav={() => onTopic(isCost ? "time" : "cost")} className="ge-link ge-focus inline-flex min-h-[44px] items-center sm:ml-3">{L.t(isCost ? "ct.linkTimeAll" : "ct.linkCostAll")}</RouteLink>
+        </div>
+      </div>
+      <div className="mt-7 flex flex-col gap-4"><Promo /></div>
+    </section>
+  );
+}
+
 /* ===================== Estilos: tokens de design + componentes ===================== */
 const PAGE_CSS = `
 .gm{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
@@ -1111,6 +1343,21 @@ a.ge-brand-chip,a.ge-model-chip,a.ge-brand-list-item{text-decoration:none}
 .ge-page-q{font-size:1.0625rem;font-weight:800;line-height:1.25;color:var(--ge-blue)}
 @media (min-width:640px){.ge-page-q{font-size:1.1875rem}}
 .ge-answer{font-size:1.02rem;line-height:1.6;color:var(--ge-ink)}
+.ge-rtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.98rem;line-height:1.35}
+.ge-rtable th,.ge-rtable td{padding:.6rem .7rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--ge-line-soft)}
+.ge-rtable thead th{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ge-muted);border-bottom:2px solid var(--ge-line)}
+.ge-rtable tbody th{font-weight:700}
+.ge-rtable tbody tr:hover{background:var(--ge-soft)}
+@media (max-width:639px){
+.ge-rtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ge-rtable,.ge-rtable tbody,.ge-rtable tr,.ge-rtable th,.ge-rtable td{display:block}
+.ge-rtable tr{margin-bottom:.6rem;padding:.55rem .8rem;border:1px solid var(--ge-line-soft);border-radius:14px;background:#fff}
+.ge-rtable tbody tr:hover{background:#fff}
+.ge-rtable th,.ge-rtable td{padding:.2rem 0;border:0}
+.ge-rtable tbody th{padding-bottom:.35rem;font-size:1.02rem}
+.ge-rtable td{display:flex;justify-content:space-between;gap:1rem}
+.ge-rtable td::before{content:attr(data-label);font-weight:600;color:var(--ge-muted)}
+}
 .ge-step-num{display:flex;flex:none;align-items:center;justify-content:center;height:1.75rem;width:1.75rem;border-radius:999px;background:var(--ge-green);color:var(--ge-ink);font-weight:900;font-size:.9rem}
 .ge-crumbs ol{display:flex;align-items:center;gap:.4rem;min-width:0;font-size:.8125rem;line-height:1.2;color:var(--ge-ink);white-space:nowrap}
 .ge-crumbs li{display:flex;align-items:center;gap:.4rem;min-width:0}
@@ -1258,7 +1505,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
 
   function move(action) {
     const next = transition(nav, action);
-    if (next === nav || (next.view === view && next.step === cur && next.brand === brandName && next.family === famIdx && next.cycle === cyc)) return;
+    if (next === nav || (next.view === view && next.step === cur && next.brand === brandName && next.family === famIdx && next.cycle === cyc && next.topic === nav.topic)) return;
     if (action.type !== "cycle") {
       clearTimeout(liveTimer.current); setMsg("");
       focusPending.current = true;
@@ -1307,6 +1554,8 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
   const toHome = () => move({ type: "clear" });
   const toBrand = () => move({ type: "vehicle" });
   const otherModel = i => move({ type: "brand", brand: b.name, family: i });
+  const toTopic = topic => { track("pagina_" + topic); move({ type: "topic", topic }); };
+  const toModel = (brand, family) => move({ type: "brand", brand, family });
   const last = cur === n - 1;
   const actions = view === "schedule" ? {
     back: L.t("flow.backVehicle"), forward: L.t(cur > 0 ? "flow.resumeGuide" : "flow.openGuide"), onBack: changeCar,
@@ -1338,11 +1587,13 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
           </div>
         </header>
 
-        <FlowProgress view={view} />
+        {view !== "topic" && <FlowProgress view={view} />}
 
         <main id="guia" className="ge-flow-main" onKeyDown={guideKeys}>
           <div className={cx("ge-flow-width ge-crumbs-wrap", view === "guide" && "max-sm:hidden")}><Crumbs page={page} onHome={toHome} onBrand={toBrand} /></div>
-          {selecting ? (
+          {view === "topic" ? (
+            <TopicPage topic={nav.topic} onModel={toModel} onTopic={toTopic} onHome={toHome} titleRef={titleRef} />
+          ) : selecting ? (
             <section className="ge-flow-width ge-vehicle-layout" aria-labelledby="active-title">
               <div className="ge-vehicle-intro min-w-0">
                 <h1 className="ge-page-q">{pageH1}</h1>
@@ -1364,7 +1615,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
                   {view === "models" && f && <button type="button" className="ge-btn ge-btn--green mt-4 w-full" onClick={() => move({ type: "schedule" })}>{L.t("flow.withModel")}<Icon n="chevR" /></button>}
                 </div>
                 {page.type === "brand" && <BrandApp b={page.b} />}
-                {view !== "models" && <><div className="mt-4"><Cost100 /></div><ChargingAnswers lang={lang} onChange={changeLang} /><BrandIndex onBrand={pickBrand} /></>}
+                {view !== "models" && <><div className="mt-4"><Cost100 /></div><TopicLinks onTopic={toTopic} className="mt-1" /><ChargingAnswers lang={lang} onChange={changeLang} /><BrandIndex onBrand={pickBrand} /></>}
               </div>
             </section>
           ) : view === "schedule" ? (
@@ -1375,6 +1626,7 @@ export default function GuiaCarregamento({ initialLang = "pt", initialDict = nul
               <div className="mt-4 sm:mt-5"><VazioPanel cyc={cyc} setCyc={cycle => move({ type: "cycle", cycle })} p={p} /></div>
               {cyc === "semanal" && <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-[color:var(--ge-muted)]"><Tx k="flow.weeklyExample" vars={{ t: <Time>{p.s} → {p.e}</Time> }} /></p>}
               <AllSteps {...{ G, b, p }} onOpen={() => move({ type: "guide", restart: true })} />
+              {!b.other && <ChargeBlock b={b} f={f} family={famIdx} onTopic={toTopic} />}
               <OtherModels b={b} family={famIdx} onModel={otherModel} />
             </section>
           ) : view === "guide" ? (

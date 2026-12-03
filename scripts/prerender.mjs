@@ -1,4 +1,4 @@
-// Gera uma página HTML completa por URL (início, 86 marcas, 333 modelos), o sitemap e a página 404.
+// Gera uma página HTML completa por URL (início, custo, tempo, 86 marcas, 333 modelos), o sitemap e a página 404.
 // O conteúdo é o mesmo para pessoas e motores de pesquisa; o React só acrescenta a interatividade.
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -33,6 +33,7 @@ export function render(template, nav, origin, appMarkup, cssHref = null, day = b
   const tw = { card: "summary_large_image", title: m.title, description: m.desc, image: m.image, "image:alt": m.alt };
   const head = [
     `<title>${escape(m.title)}</title>`, meta("name", "description", m.desc),
+    ...(m.robots ? [meta("name", "robots", m.robots)] : []),
     `<link rel="canonical" href="${escape(m.canonical)}">`,
     ...Object.entries(og).map(([k, v]) => meta("property", `og:${k}`, v)),
     ...Object.entries(tw).map(([k, v]) => meta("name", `twitter:${k}`, v)),
@@ -115,6 +116,7 @@ export async function generate(dist, origin = DEFAULT_ORIGIN, { renderPage = nul
         const n = stepsText(route.brand, route.index, day).length;
         for (let i = 1; i <= n; i++) if (!appMarkup.includes(`id="passo-${i}"`)) throw new Error(`${route.path}: step ${i} missing`);
       }
+      if (route.type === "topic" && !m.robots && !appMarkup.includes('id="tabela-modelos"')) throw new Error(`${route.path}: model table missing`);
       if (route.type === "home" && (!appMarkup.includes('id="q"') || !appMarkup.includes('role="search"'))) throw new Error("home: vehicle search missing");
       const folder = join(dist, route.path);
       await mkdir(folder, { recursive: true });
@@ -124,7 +126,9 @@ export async function generate(dist, origin = DEFAULT_ORIGIN, { renderPage = nul
     if (ssr) await ssr.close();
   }
   const today = new Date().toISOString().slice(0, 10);
-  const urls = routes.map(r => `  <url><loc>${escape(origin + r.path)}</loc><lastmod>${today}</lastmod></url>`).join("\n");
+  // Páginas fora do índice (custo e tempo ainda sem dados) também ficam fora do sitemap
+  const indexed = routes.filter(r => !pageMetadata(r.nav, origin, day).robots);
+  const urls = indexed.map(r => `  <url><loc>${escape(origin + r.path)}</loc><lastmod>${today}</lastmod></url>`).join("\n");
   await writeFile(join(appDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   // robots.txt do domínio do Vercel (em goldenergy.pt vale o robots.txt da Signed).
   // Pesquisa e treino de IA são decisões separadas: OAI-SearchBot pode citar o guia; GPTBot (treino) fica de fora.

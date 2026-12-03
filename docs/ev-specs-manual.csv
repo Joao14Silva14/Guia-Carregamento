@@ -1,0 +1,3 @@
+# Correções manuais: têm prioridade sobre a EV Database. Deixar vazio o que não mudar. Decimais com vírgula.
+# p_1x16 = potência real numa tomada/wallbox de 3,7 kW · p_1x32 = wallbox de 7,4 kW · p_3x16 = wallbox trifásica de 11 kW
+evdb_id;titulo;bateria_util_kwh;ac_kw;fases;p_1x16;p_1x32;p_3x16;fonte;revisto_por;data

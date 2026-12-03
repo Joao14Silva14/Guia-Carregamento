@@ -1,0 +1,329 @@
+﻿# Versões do guia sem ID da EV Database. Coluna evdb_id preenchida a partir da listagem da EV Database recebida em dezembro de 2026 (ver nota de cada linha); as linhas vazias são ignoradas.
+# Como encontrar o ID: em ev-database.org, abrir a página do carro; o ID é o número no endereço (ev-database.org/car/1205/...).
+# Uma versão pode ter várias linhas (ex.: ZOE ZE40 e ZE50): copiar a linha e mudar o ID. Não alterar marca, modelo nem versão.
+# Linhas PRIORIDADE = modelos com pesquisas no Excel da SIDN: confirmar primeiro.
+marca;modelo;versao;evdb_id;nota
+BMW;i3;i3 / i3s (2013–2022);1004;PRIORIDADE · listagem EV Database (dez. 2026): BMW i3 60 Ah
+BMW;i3;i3 / i3s (2013–2022);1104;PRIORIDADE · listagem EV Database (dez. 2026): BMW i3 94 Ah
+BMW;i3;i3 / i3s (2013–2022);1105;PRIORIDADE · listagem EV Database (dez. 2026): BMW i3s 94 Ah
+BMW;i3;i3 / i3s (2013–2022);1145;PRIORIDADE · listagem EV Database (dez. 2026): BMW i3 120 Ah
+BMW;i3;i3 / i3s (2013–2022);1149;PRIORIDADE · listagem EV Database (dez. 2026): BMW i3s 120 Ah
+BYD;ATTO 3;ATTO 3;1782;PRIORIDADE · listagem EV Database (dez. 2026): BYD ATTO 3 (MY23-24)
+BYD;ATTO 3;ATTO 3;3192;PRIORIDADE · listagem EV Database (dez. 2026): BYD ATTO 3 (MY25)
+Dacia;Spring;Spring (2021–2023);1704;PRIORIDADE · listagem EV Database (dez. 2026): Dacia Spring Electric
+Dacia;Spring;Spring (2021–2023);1813;PRIORIDADE · listagem EV Database (dez. 2026): Dacia Spring Electric 65 Extreme
+Dacia;Spring;Spring (2021–2023);2126;PRIORIDADE · listagem EV Database (dez. 2026): Dacia Spring Electric 45
+Dacia;Spring;Spring (2021–2023);2127;PRIORIDADE · listagem EV Database (dez. 2026): Dacia Spring Electric 65
+Jaguar;I-PACE;I-PACE (2018–2024);1097;PRIORIDADE · listagem EV Database (dez. 2026): Jaguar I-Pace EV400
+Jaguar;I-PACE;I-PACE (2018–2024);1307;PRIORIDADE · listagem EV Database (dez. 2026): Jaguar I-Pace EV320
+Jaguar;I-PACE;I-PACE (2018–2024);1812;PRIORIDADE · listagem EV Database (dez. 2026): Jaguar I-Pace EV400
+Kia;e-Niro / Niro EV;e-Niro / Niro EV;1260;PRIORIDADE · listagem EV Database (dez. 2026): Kia e-Niro 64 kWh
+Kia;e-Niro / Niro EV;e-Niro / Niro EV;1338;PRIORIDADE · listagem EV Database (dez. 2026): Kia e-Niro 64 kWh
+Kia;e-Niro / Niro EV;e-Niro / Niro EV;1339;PRIORIDADE · listagem EV Database (dez. 2026): Kia e-Niro 39 kWh
+Kia;e-Niro / Niro EV;e-Niro / Niro EV;1666;PRIORIDADE · listagem EV Database (dez. 2026): Kia Niro EV
+Nissan;LEAF;LEAF (2018–2025);1106;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF 40 kWh (MY18-22)
+Nissan;LEAF;LEAF (2018–2025);1144;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF e+ 62 kWh (MY19-22)
+Nissan;LEAF;LEAF (2018–2025);1656;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF 40 kWh (MY23-25)
+Nissan;LEAF;LEAF (2018–2025);1657;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF e+ 62 kWh (MY23-25)
+Nissan;LEAF;LEAF 1.ª geração (2011–2017);1011;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF 24 kWh (MY11-13)
+Nissan;LEAF;LEAF 1.ª geração (2011–2017);1019;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF 24 kWh (MY14-17)
+Nissan;LEAF;LEAF 1.ª geração (2011–2017);1020;PRIORIDADE · listagem EV Database (dez. 2026): Nissan LEAF 30 kWh (MY15-17)
+Renault;ZOE;ZOE (2013–2024);1026;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe Q210
+Renault;ZOE;ZOE (2013–2024);1050;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe R240
+Renault;ZOE;ZOE (2013–2024);1079;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe R90 Entry
+Renault;ZOE;ZOE (2013–2024);1128;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe R110
+Renault;ZOE;ZOE (2013–2024);1131;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe Q90
+Renault;ZOE;ZOE (2013–2024);1150;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe R90
+Renault;ZOE;ZOE (2013–2024);1164;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe ZE50 R110
+Renault;ZOE;ZOE (2013–2024);1205;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe ZE50 R135
+Renault;ZOE;ZOE (2013–2024);1236;PRIORIDADE · listagem EV Database (dez. 2026): Renault Zoe ZE40 R110
+Tesla;Model 3;Model 3 (2019–2023);1100;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range RWD
+Tesla;Model 3;Model 3 (2019–2023);1138;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range AWD
+Tesla;Model 3;Model 3 (2019–2023);1139;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Performance
+Tesla;Model 3;Model 3 (2019–2023);1177;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Standard Range Plus
+Tesla;Model 3;Model 3 (2019–2023);1320;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Standard Range Plus (CATL 6C)
+Tesla;Model 3;Model 3 (2019–2023);1321;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range AWD
+Tesla;Model 3;Model 3 (2019–2023);1322;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Performance
+Tesla;Model 3;Model 3 (2019–2023);1485;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Standard Range Plus (PANA 2170L)
+Tesla;Model 3;Model 3 (2019–2023);1525;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range AWD
+Tesla;Model 3;Model 3 (2019–2023);1555;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 RWD (CATL 6L)
+Tesla;Model 3;Model 3 (2019–2023);1591;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range AWD
+Tesla;Model 3;Model 3 (2019–2023);1620;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Performance
+Tesla;Model 3;Model 3 (2019–2023);1976;PRIORIDADE · listagem EV Database (dez. 2026): Tesla Model 3 Long Range RWD
+Aiways;U5;U5;1261;listagem EV Database (dez. 2026): Aiways U5
+Aiways;U5;U5;1678;listagem EV Database (dez. 2026): Aiways U5
+Aiways;U6;U6;1766;listagem EV Database (dez. 2026): Aiways U6
+Aixam;e-City / e-Coupé (quadriciclo);e-City;;
+Aixam;e-City / e-Coupé (quadriciclo);e-Coupé;;
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1209;listagem EV Database (dez. 2026): Audi e-tron 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1247;listagem EV Database (dez. 2026): Audi e-tron Sportback 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1271;listagem EV Database (dez. 2026): Audi e-tron S
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1272;listagem EV Database (dez. 2026): Audi e-tron S Sportback
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1355;listagem EV Database (dez. 2026): Audi e-tron 55 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1356;listagem EV Database (dez. 2026): Audi e-tron Sportback 55 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1658;listagem EV Database (dez. 2026): Audi e-tron S
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1659;listagem EV Database (dez. 2026): Audi e-tron S Sportback
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1660;listagem EV Database (dez. 2026): Audi e-tron 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1661;listagem EV Database (dez. 2026): Audi e-tron Sportback 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1769;listagem EV Database (dez. 2026): Audi Q8 SUV e-tron 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1770;listagem EV Database (dez. 2026): Audi Q8 SUV e-tron 55 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1771;listagem EV Database (dez. 2026): Audi Q8 Sportback e-tron 50 quattro
+Audi;e-tron / Q8 e-tron;e-tron / Q8 e-tron (2019–2025);1772;listagem EV Database (dez. 2026): Audi Q8 Sportback e-tron 55 quattro
+BMW;iX3;iX3 (2021–2024);1136;listagem EV Database (dez. 2026): BMW iX3 (MY21)
+BMW;iX3;iX3 (2021–2024);1535;listagem EV Database (dez. 2026): BMW iX3 (MY22-24)
+Bolloré;Bluecar;Bluecar (2011–2018);;
+BYD;HAN;HAN;1784;listagem EV Database (dez. 2026): BYD HAN
+BYD;e6;e6 (2019–2022);;
+BYD;ETP3 (comercial);ETP3;;
+Cenntro;Logistar (comercial);Logistar;;
+Citroën;Ami (quadriciclo);Ami;;
+Citroën;C-Zero;C-Zero (2010–2020);1094;listagem EV Database (dez. 2026): Citroën C-Zero
+Citroën;ë-Méhari;ë-Méhari (2016–2019);;
+Citroën;ë-Berlingo Van (comercial);ë-Berlingo Van;;
+Citroën;ë-Jumpy Van (comercial);ë-Jumpy Van;;
+Citroën;ë-Jumper (comercial);ë-Jumper;;
+DS Automobiles;DS 3 Crossback E-Tense;DS 3 Crossback E-Tense (2019–2022);1582;listagem EV Database (dez. 2026): DS Automobiles DS 3 Crossback E-Tense
+e.GO Mobile;Life;e.GO Life;;
+Estrima;Birò (quadriciclo);Birò;;
+Farizon;SuperVAN (comercial);SuperVAN;;
+Fiat;Topolino (quadriciclo);Topolino;;
+Fiat;E-Doblò;E-Doblò;;
+Fiat;E-Ducato (comercial);E-Ducato;;
+Fisker;Ocean;Ocean;1709;listagem EV Database (dez. 2026): Fisker Ocean Sport
+Fisker;Ocean;Ocean;1710;listagem EV Database (dez. 2026): Fisker Ocean Ultra
+Fisker;Ocean;Ocean;1711;listagem EV Database (dez. 2026): Fisker Ocean Extreme
+Fisker;Ocean;Ocean;1712;listagem EV Database (dez. 2026): Fisker Ocean One
+Ford;E-Transit (comercial);E-Transit;;
+Ford;E-Transit Courier (comercial);E-Transit Courier;;
+Ford;Focus Electric;Focus Electric (2013–2018);1010;listagem EV Database (dez. 2026): Ford Focus Electric
+Ford;Focus Electric;Focus Electric (2013–2018);1084;listagem EV Database (dez. 2026): Ford Focus Electric 33.5 kWh
+Forthing;Friday;Friday EV;;
+GAC;AION Y Plus;AION Y Plus;;
+Goupil;G4 (comercial);G4;;
+Goupil;G6 (comercial);G6;;
+GWM;ORA 03 (Funky Cat);ORA 03 / Funky Cat;2091;listagem EV Database (dez. 2026): GWM ORA 03 48 kWh
+GWM;ORA 03 (Funky Cat);ORA 03 / Funky Cat;2092;listagem EV Database (dez. 2026): GWM ORA 03 63 kWh
+GWM;ORA 03 (Funky Cat);ORA 03 / Funky Cat;2093;listagem EV Database (dez. 2026): GWM ORA 03 GT
+Honda;e;Honda e (2020–2024);1171;listagem EV Database (dez. 2026): Honda e
+Honda;e;Honda e (2020–2024);1233;listagem EV Database (dez. 2026): Honda e Advance
+Honda;e:Ny1;e:Ny1;1940;listagem EV Database (dez. 2026): Honda e:Ny1
+Hongqi;E-HS9;E-HS9;1746;listagem EV Database (dez. 2026): Hongqi E-HS9 84 kWh
+Hongqi;E-HS9;E-HS9;1747;listagem EV Database (dez. 2026): Hongqi E-HS9 99 kWh
+Hongqi;E-HS9;E-HS9;2050;listagem EV Database (dez. 2026): Hongqi E-HS9 120 kWh
+Hongqi;EH7;EH7;3138;listagem EV Database (dez. 2026): Hongqi EH7 111 kWh Long Range
+Hongqi;EHS7;EHS7;3264;listagem EV Database (dez. 2026): Hongqi E-HS7 111 kWh Long Range
+Hongqi;EHS7;EHS7;3265;listagem EV Database (dez. 2026): Hongqi E-HS7 111 kWh AWD Pro
+Hyundai;Kona Electric;Kona Electric (2018–2023);1126;listagem EV Database (dez. 2026): Hyundai Kona Electric 64 kWh (MY18-19)
+Hyundai;Kona Electric;Kona Electric (2018–2023);1129;listagem EV Database (dez. 2026): Hyundai Kona Electric 39 kWh (MY18-19)
+Hyundai;Kona Electric;Kona Electric (2018–2023);1204;listagem EV Database (dez. 2026): Hyundai Kona Electric 64 kWh (MY20-21)
+Hyundai;Kona Electric;Kona Electric (2018–2023);1239;listagem EV Database (dez. 2026): Hyundai Kona Electric 39 kWh (MY20-21)
+Hyundai;Kona Electric;Kona Electric (2018–2023);1422;listagem EV Database (dez. 2026): Hyundai Kona Electric 39 kWh (MY22-23)
+Hyundai;Kona Electric;Kona Electric (2018–2023);1423;listagem EV Database (dez. 2026): Hyundai Kona Electric 64 kWh (MY22-23)
+Hyundai;IONIQ Electric;IONIQ Electric (2016–2022);1057;listagem EV Database (dez. 2026): Hyundai IONIQ Electric
+Hyundai;IONIQ Electric;IONIQ Electric (2016–2022);1165;listagem EV Database (dez. 2026): Hyundai IONIQ Electric
+Iveco;eDaily (comercial);eDaily;;
+KGM;Korando e-Motion;Korando e-Motion (antiga SsangYong);1589;listagem EV Database (dez. 2026): SsangYong Korando e-Motion
+Kia;e-Soul;e-Soul;1288;listagem EV Database (dez. 2026): Kia e-Soul 64 kWh
+Kia;e-Soul;e-Soul;1289;listagem EV Database (dez. 2026): Kia e-Soul 39 kWh
+Kia;e-Soul;e-Soul;1749;listagem EV Database (dez. 2026): Kia e-Soul 64 kWh
+Kia;e-Soul;e-Soul;1750;listagem EV Database (dez. 2026): Kia e-Soul 39.2 kWh
+Kia;Soul EV;Soul EV (2014–2019);1012;listagem EV Database (dez. 2026): Kia Soul EV
+Kia;Soul EV;Soul EV (2014–2019);1122;listagem EV Database (dez. 2026): Kia Soul EV
+Lexus;UX 300e;UX 300e;1251;listagem EV Database (dez. 2026): Lexus UX 300e
+Lexus;UX 300e;UX 300e;1943;listagem EV Database (dez. 2026): Lexus UX 300e
+Ligier;Myli (quadriciclo);Myli;;
+Maxus;eDeliver 3 (comercial);eDeliver 3;;
+Maxus;eDeliver 5 (comercial);eDeliver 5;;
+Maxus;eDeliver 7 (comercial);eDeliver 7;;
+Maxus;eDeliver 9 (comercial);eDeliver 9;;
+Maxus;eT90 (pick-up);eT90;;
+Mazda;MX-30;MX-30;1241;listagem EV Database (dez. 2026): Mazda MX-30
+Mazda;MX-30;MX-30;1680;listagem EV Database (dez. 2026): Mazda MX-30
+Mercedes-Benz;EQA;EQA;1984;listagem EV Database (dez. 2026): Mercedes-Benz EQA 250
+Mercedes-Benz;EQA;EQA;1985;listagem EV Database (dez. 2026): Mercedes-Benz EQA 250+
+Mercedes-Benz;EQA;EQA;1986;listagem EV Database (dez. 2026): Mercedes-Benz EQA 300 4MATIC
+Mercedes-Benz;EQA;EQA;1987;listagem EV Database (dez. 2026): Mercedes-Benz EQA 350 4MATIC
+Mercedes-Benz;EQB;EQB;1664;listagem EV Database (dez. 2026): Mercedes-Benz EQB 250
+Mercedes-Benz;EQB;EQB;1988;listagem EV Database (dez. 2026): Mercedes-Benz EQB 250+
+Mercedes-Benz;EQB;EQB;1989;listagem EV Database (dez. 2026): Mercedes-Benz EQB 300 4MATIC
+Mercedes-Benz;EQB;EQB;1990;listagem EV Database (dez. 2026): Mercedes-Benz EQB 350 4MATIC
+Mercedes-Benz;EQC;EQC;1135;listagem EV Database (dez. 2026): Mercedes-Benz EQC 400 4MATIC
+Mercedes-Benz;EQC;EQC;1337;listagem EV Database (dez. 2026): Mercedes-Benz EQC 400 4MATIC
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1538;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350+ (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1652;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 43 4MATIC (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1653;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 53 4MATIC+ (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1713;listagem EV Database (dez. 2026): Mercedes-Benz EQE 300 (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1714;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1715;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 4MATIC (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1716;listagem EV Database (dez. 2026): Mercedes-Benz EQE 500 4MATIC (MY22-23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1760;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350+ (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1761;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350 4MATIC (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1762;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 500 4MATIC (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1763;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV AMG 43 4MATIC (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1764;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV AMG 53 4MATIC+ (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1897;listagem EV Database (dez. 2026): Mercedes-Benz EQE 300 (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1898;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1899;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 4MATIC (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1900;listagem EV Database (dez. 2026): Mercedes-Benz EQE 500 4MATIC (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1901;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 43 4MATIC (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;1902;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 53 4MATIC+ (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2006;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350+ (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2007;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 300 (MY23)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2045;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 300 (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2046;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350+ (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2047;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350 4MATIC (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2048;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 500 4MATIC (MY23-24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2204;listagem EV Database (dez. 2026): Mercedes-Benz EQE 300 (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2205;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350+ (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2206;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 4MATIC (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2207;listagem EV Database (dez. 2026): Mercedes-Benz EQE 500 4MATIC (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2208;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 43 4MATIC (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;2209;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 53 4MATIC+ (MY24)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3239;listagem EV Database (dez. 2026): Mercedes-Benz EQE 300 (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3240;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350+ (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3241;listagem EV Database (dez. 2026): Mercedes-Benz EQE 350 4MATIC (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3242;listagem EV Database (dez. 2026): Mercedes-Benz EQE 500 4MATIC (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3243;listagem EV Database (dez. 2026): Mercedes-Benz EQE AMG 53 4MATIC+ (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3283;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 300 (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3284;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350+ (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3285;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 350 4MATIC (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3286;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV 500 4MATIC (MY25)
+Mercedes-Benz;EQE / EQE SUV;EQE / EQE SUV;3287;listagem EV Database (dez. 2026): Mercedes-Benz EQE SUV AMG 53 4MATIC+ (MY25)
+Mercedes-Benz;EQS SUV;EQS SUV;1673;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 450+
+Mercedes-Benz;EQS SUV;EQS SUV;1674;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 450 4MATIC
+Mercedes-Benz;EQS SUV;EQS SUV;1675;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 580 4MATIC
+Mercedes-Benz;EQS SUV;EQS SUV;1795;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 500 4MATIC
+Mercedes-Benz;EQS SUV;EQS SUV;2086;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV Maybach 680
+Mercedes-Benz;EQS SUV;EQS SUV;2087;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 450+
+Mercedes-Benz;EQS SUV;EQS SUV;2088;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 450 4MATIC
+Mercedes-Benz;EQS SUV;EQS SUV;2089;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 500 4MATIC
+Mercedes-Benz;EQS SUV;EQS SUV;2090;listagem EV Database (dez. 2026): Mercedes-Benz EQS SUV 580 4MATIC
+Mercedes-Benz;B 250 e;B 250 e (2014–2018);1013;listagem EV Database (dez. 2026): Mercedes-Benz B 250e
+Mercedes-Benz;EQV;EQV;2129;listagem EV Database (dez. 2026): Mercedes-Benz EQV 250 Long
+Mercedes-Benz;EQV;EQV;2130;listagem EV Database (dez. 2026): Mercedes-Benz EQV 250 Extra-Long
+Mercedes-Benz;EQV;EQV;2131;listagem EV Database (dez. 2026): Mercedes-Benz EQV 300 Long
+Mercedes-Benz;EQV;EQV;2274;listagem EV Database (dez. 2026): Mercedes-Benz EQV 300 Extra-Long
+Mercedes-Benz;EQT;EQT;1908;listagem EV Database (dez. 2026): Mercedes-Benz EQT 200 Standard
+Mercedes-Benz;EQT;EQT;2239;listagem EV Database (dez. 2026): Mercedes-Benz EQT 200 Long
+Mercedes-Benz;eCitan (comercial);eCitan;;
+Mercedes-Benz;eVito Van (comercial);eVito Van;;
+Mercedes-Benz;eSprinter (comercial);eSprinter;;
+MG;ZS EV;ZS EV;1201;listagem EV Database (dez. 2026): MG ZS EV
+MG;ZS EV;ZS EV;1540;listagem EV Database (dez. 2026): MG ZS EV Standard Range
+MG;ZS EV;ZS EV;1541;listagem EV Database (dez. 2026): MG ZS EV Long Range
+MG;MG5;MG5;1313;listagem EV Database (dez. 2026): MG MG5 EV
+MG;MG5;MG5;1474;listagem EV Database (dez. 2026): MG MG5 Electric Long Range
+MG;MG5;MG5;1526;listagem EV Database (dez. 2026): MG MG5 EV Long Range
+MG;MG5;MG5;1646;listagem EV Database (dez. 2026): MG MG5 Electric Standard Range
+MG;Marvel R;Marvel R (2021–2023);1475;listagem EV Database (dez. 2026): MG Marvel R Performance
+MG;Marvel R;Marvel R (2021–2023);1524;listagem EV Database (dez. 2026): MG Marvel R
+Microlino;Microlino (quadriciclo);Microlino;;
+Mini;Cooper;Cooper SE (2020–2023);1409;listagem EV Database (dez. 2026): Mini Cooper SE
+Mini;Cooper;Cooper SE (2020–2023);1827;listagem EV Database (dez. 2026): Mini Cooper SE Convertible
+Mitsubishi;i-MiEV;i-MiEV (2010–2020);1096;listagem EV Database (dez. 2026): Mitsubishi i-MiEV
+Mobilize;Duo (quadriciclo);Duo;;
+Mobilize;Bento (quadriciclo comercial);Bento;;
+Nissan;e-NV200;e-NV200 / e-NV200 Evalia (2014–2022);1021;listagem EV Database (dez. 2026): Nissan e-NV200 Evalia
+Nissan;e-NV200;e-NV200 / e-NV200 Evalia (2014–2022);1117;listagem EV Database (dez. 2026): Nissan e-NV200 Evalia
+Nissan;Interstar-e (comercial);Interstar-e;;
+Opel;Ampera-e;Ampera-e (2017–2020);1051;listagem EV Database (dez. 2026): Opel Ampera-e
+Opel;Rocks Electric (quadriciclo);Rocks Electric;;
+Opel;Vivaro Electric (comercial);Vivaro Electric;;
+Opel;Movano Electric (comercial);Movano Electric;;
+Peugeot;e-3008;e-3008 73 kWh (tração dianteira);2003;listagem EV Database (dez. 2026): Peugeot e-3008 73 kWh
+Peugeot;iOn;iOn (2011–2020);1095;listagem EV Database (dez. 2026): Peugeot iOn
+Peugeot;e-Partner (comercial);e-Partner;;
+Peugeot;e-Expert Van (comercial);e-Expert Van;;
+Peugeot;e-Boxer (comercial);e-Boxer;;
+Renault;Megane E-Tech;Megane E-Tech 60 kWh;1521;listagem EV Database (dez. 2026): Renault Megane E-Tech EV60 220hp
+Renault;Megane E-Tech;Megane E-Tech 60 kWh;1588;listagem EV Database (dez. 2026): Renault Megane E-Tech EV60 130hp
+Renault;Megane E-Tech;Megane E-Tech 60 kWh;3131;listagem EV Database (dez. 2026): Renault Megane E-Tech EV60 130hp (TU2025)
+Renault;Megane E-Tech;Megane E-Tech 60 kWh;3132;listagem EV Database (dez. 2026): Renault Megane E-Tech EV60 220hp (TU2025)
+Renault;Scenic E-Tech;Scenic E-Tech 87 kWh 170hp;2068;listagem EV Database (dez. 2026): Renault Scenic E-Tech EV60 170hp
+Renault;Scenic E-Tech;Scenic E-Tech 87 kWh 170hp;2069;listagem EV Database (dez. 2026): Renault Scenic E-Tech EV87 220hp
+Renault;Scenic E-Tech;Scenic E-Tech 87 kWh 170hp;3218;listagem EV Database (dez. 2026): Renault Scenic E-Tech EV60 170hp (TU2025)
+Renault;Scenic E-Tech;Scenic E-Tech 87 kWh 170hp;3219;listagem EV Database (dez. 2026): Renault Scenic E-Tech EV87 220hp (TU2025)
+Renault;Twingo E-Tech;Twingo Electric (2020–2024);1270;listagem EV Database (dez. 2026): Renault Twingo Electric
+Renault;Twizy (quadriciclo);Twizy (2012–2023);;
+Renault;Fluence Z.E.;Fluence Z.E. (2011–2014);;
+Renault;Kangoo Z.E.;Kangoo Z.E. (2011–2021);;
+Renault;Trafic E-Tech (comercial);Trafic E-Tech;;
+Renault;Master E-Tech (comercial);Master E-Tech;;
+SEAT;Mii electric;Mii electric (2019–2021);1191;listagem EV Database (dez. 2026): SEAT Mii Electric
+Seres;3;Seres 3;1357;listagem EV Database (dez. 2026): Seres 3
+Seres;3;Seres 3;1804;listagem EV Database (dez. 2026): Seres 3
+Seres;5;Seres 5;;
+Silence;S04 Nanocar (quadriciclo);S04 Nanocar;;
+Škoda;Enyaq;Enyaq iV (2021–2024);1187;listagem EV Database (dez. 2026): Škoda Enyaq iV 50 (MY21-23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1279;listagem EV Database (dez. 2026): Škoda Enyaq iV 60 (MY21-23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1280;listagem EV Database (dez. 2026): Škoda Enyaq iV 80 (MY21-23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1281;listagem EV Database (dez. 2026): Škoda Enyaq iV 80x (MY21-23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1282;listagem EV Database (dez. 2026): Škoda Enyaq iV RS (MY23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1628;listagem EV Database (dez. 2026): Škoda Enyaq Coupe iV 60 (MY23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1629;listagem EV Database (dez. 2026): Škoda Enyaq Coupe iV 80 (MY23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1630;listagem EV Database (dez. 2026): Škoda Enyaq Coupe iV 80x (MY23)
+Škoda;Enyaq;Enyaq iV (2021–2024);1631;listagem EV Database (dez. 2026): Škoda Enyaq Coupe iV RS (MY22-23)
+Škoda;Citigo e iV;Citigo e iV (2019–2020);1190;listagem EV Database (dez. 2026): Škoda CITIGOe iV
+Skywell;ET5;ET5;;
+Smart;EQ fortwo / forfour;EQ fortwo / forfour (2017–2024);1230;listagem EV Database (dez. 2026): Smart EQ fortwo coupe
+Smart;EQ fortwo / forfour;EQ fortwo / forfour (2017–2024);1231;listagem EV Database (dez. 2026): Smart EQ fortwo cabrio
+Smart;EQ fortwo / forfour;EQ fortwo / forfour (2017–2024);1232;listagem EV Database (dez. 2026): Smart EQ forfour
+Smart;fortwo electric drive;fortwo electric drive (2012–2016);1090;listagem EV Database (dez. 2026): Smart ForTwo Electric Drive
+Smart;fortwo electric drive;fortwo electric drive (2012–2016);1099;listagem EV Database (dez. 2026): Smart ForTwo Cabrio Electric Drive
+Smart;fortwo electric drive;fortwo electric drive (2012–2016);2327;listagem EV Database (dez. 2026): Smart ForTwo Brabus Electric Drive (451)
+Smart;fortwo electric drive;fortwo electric drive (2012–2016);2328;listagem EV Database (dez. 2026): Smart ForTwo Brabus Cabrio Electric Drive (451)
+Tazzari;Zero;Zero / EM1;;
+Tesla;Model Y;Model Y (2021–2024);1182;listagem EV Database (dez. 2026): Tesla Model Y Long Range AWD
+Tesla;Model Y;Model Y (2021–2024);1183;listagem EV Database (dez. 2026): Tesla Model Y Performance
+Tesla;Model Y;Model Y (2021–2024);1619;listagem EV Database (dez. 2026): Tesla Model Y Long Range AWD
+Tesla;Model Y;Model Y (2021–2024);1743;listagem EV Database (dez. 2026): Tesla Model Y RWD (CATL 6L)
+Tesla;Model Y;Model Y (2021–2024);1974;listagem EV Database (dez. 2026): Tesla Model Y RWD (BYD 7C BLADE)
+Tesla;Model Y;Model Y (2021–2024);2186;listagem EV Database (dez. 2026): Tesla Model Y Long Range RWD
+Tesla;Model S;Model S;1193;listagem EV Database (dez. 2026): Tesla Model S Standard Range
+Tesla;Model S;Model S;1194;listagem EV Database (dez. 2026): Tesla Model S Long Range
+Tesla;Model S;Model S;1207;listagem EV Database (dez. 2026): Tesla Model S Performance
+Tesla;Model S;Model S;1323;listagem EV Database (dez. 2026): Tesla Model S Long Range Plus
+Tesla;Model S;Model S;1324;listagem EV Database (dez. 2026): Tesla Model S Performance
+Tesla;Model S;Model S;1404;listagem EV Database (dez. 2026): Tesla Model S Dual Motor
+Tesla;Model S;Model S;1405;listagem EV Database (dez. 2026): Tesla Model S Plaid
+Tesla;Model S;Model S;3383;listagem EV Database (dez. 2026): Tesla Model S AWD (MY26)
+Tesla;Model S;Model S;3384;listagem EV Database (dez. 2026): Tesla Model S Plaid (MY26)
+Tesla;Model X;Model X;1197;listagem EV Database (dez. 2026): Tesla Model X Standard Range
+Tesla;Model X;Model X;1198;listagem EV Database (dez. 2026): Tesla Model X Long Range
+Tesla;Model X;Model X;1199;listagem EV Database (dez. 2026): Tesla Model X Performance
+Tesla;Model X;Model X;1200;listagem EV Database (dez. 2026): Tesla Model X Ludicrous Performance
+Tesla;Model X;Model X;1325;listagem EV Database (dez. 2026): Tesla Model X Long Range Plus
+Tesla;Model X;Model X;1326;listagem EV Database (dez. 2026): Tesla Model X Performance
+Tesla;Model X;Model X;1407;listagem EV Database (dez. 2026): Tesla Model X Dual Motor
+Tesla;Model X;Model X;1408;listagem EV Database (dez. 2026): Tesla Model X Plaid
+Tesla;Model X;Model X;3385;listagem EV Database (dez. 2026): Tesla Model X AWD (MY26)
+Tesla;Model X;Model X;3386;listagem EV Database (dez. 2026): Tesla Model X Plaid (MY26)
+Think;City;City (2008–2012);;
+Toyota;Proace City Electric (comercial);Proace City Electric;;
+Toyota;Proace Electric (comercial);Proace Electric;;
+Toyota;Proace Max Electric (comercial);Proace Max Electric;;
+Volkswagen;ID.3;ID.3 (2020–2023);1203;listagem EV Database (dez. 2026): Volkswagen ID.3 Pro S
+Volkswagen;ID.3;ID.3 (2020–2023);1300;listagem EV Database (dez. 2026): Volkswagen ID.3 1st
+Volkswagen;ID.3;ID.3 (2020–2023);1530;listagem EV Database (dez. 2026): Volkswagen ID.3 Pure Performance
+Volkswagen;ID.3;ID.3 (2020–2023);1532;listagem EV Database (dez. 2026): Volkswagen ID.3 Pro Performance
+Volkswagen;ID.3;ID.3 (2020–2023);1534;listagem EV Database (dez. 2026): Volkswagen ID.3 Pro S - 5 Seats
+Volkswagen;ID.3;ID.3 (2020–2023);1831;listagem EV Database (dez. 2026): Volkswagen ID.3 Pro
+Volkswagen;ID.3;ID.3 (2020–2023);1832;listagem EV Database (dez. 2026): Volkswagen ID.3 Pro S - 4 Seats
+Volkswagen;ID.4;ID.4 (2021–2024);1273;listagem EV Database (dez. 2026): Volkswagen ID.4 1st
+Volkswagen;ID.4;ID.4 (2021–2024);1314;listagem EV Database (dez. 2026): Volkswagen ID.4 Pro Performance
+Volkswagen;ID.4;ID.4 (2021–2024);1411;listagem EV Database (dez. 2026): Volkswagen ID.4 Pure Performance
+Volkswagen;ID.4;ID.4 (2021–2024);1489;listagem EV Database (dez. 2026): Volkswagen ID.4 Pure
+Volkswagen;ID.4;ID.4 (2021–2024);1627;listagem EV Database (dez. 2026): Volkswagen ID.4 Pro
+Volkswagen;ID.4;ID.4 (2021–2024);1702;listagem EV Database (dez. 2026): Volkswagen ID.4 Pro 4MOTION
+Volkswagen;ID.4;ID.4 (2021–2024);1828;listagem EV Database (dez. 2026): Volkswagen ID.4 GTX
+Volkswagen;e-Golf;e-Golf;1040;listagem EV Database (dez. 2026): Volkswagen e-Golf
+Volkswagen;e-Golf;e-Golf;1087;listagem EV Database (dez. 2026): Volkswagen e-Golf
+Volkswagen;e-up!;e-up!;1081;listagem EV Database (dez. 2026): Volkswagen e-Up!
+Volkswagen;e-up!;e-up!;1650;listagem EV Database (dez. 2026): Volkswagen e-Up!
+Volkswagen;ID. Buzz Cargo (comercial);ID. Buzz Cargo;;
+Volkswagen;e-Crafter (comercial);e-Crafter;;
+XEV;YoYo (quadriciclo);YoYo;;
+XPENG;P7;P7 (2022–2024);1821;listagem EV Database (dez. 2026): XPENG P7 RWD Long Range
+XPENG;P7;P7 (2022–2024);1822;listagem EV Database (dez. 2026): XPENG P7 AWD Performance
+XPENG;P7;P7 (2022–2024);1823;listagem EV Database (dez. 2026): XPENG P7 Wing Edition
+XPENG;G3;G3 (2020–2022);;

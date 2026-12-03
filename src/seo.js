@@ -1,13 +1,16 @@
 import { BRANDS, GUIDES } from "./engine.js";
 import { BASE, SITE_ORIGIN, PARENT_URL } from "./base.js";
 import { hoursAt, buildDay } from "./hours.js";
-import { INITIAL, seoBrand, seoModel, brandPath, modelPath, pathFor, guideKey } from "./navigation.js";
+import { INITIAL, seoBrand, seoModel, brandPath, modelPath, pathFor, guideKey, topicPath } from "./navigation.js";
+import { hasSpecs } from "./charging.js";
+import { priceWithVat } from "./offer.js";
 
 /* Metadados de cada URL (só em português: os outros idiomas são apenas uma opção na página).
    Os textos seguem as fórmulas do Excel da SIDN (docs/sidn-urls-guia-carga.xlsx); o teste
    test/seo.test.js confirma que as 420 páginas coincidem com esse ficheiro. */
 export const DEFAULT_ORIGIN = SITE_ORIGIN;
 export const TARIFF_URL = "https://goldenergy.pt/mobilidade-eletrica/carregar-em-casa/";
+export const WALLBOX_URL = "https://goldenergy.pt/mobilidade-eletrica/wallbox/";
 export const ERSE_URL = "https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/";
 export const FAQ_IDS = [1, 2, 3, 4];
 const PUBLISHER = { "@type": "Organization", name: "Goldenergy", url: "https://goldenergy.pt/" };
@@ -18,12 +21,24 @@ const where = b => (b.app ? "na app " + b.app : "no ecrã do carro ou na wallbox
 export function pageOf(nav = INITIAL) {
   const b = nav.brand && nav.brand !== "__other" ? brandByName.get(nav.brand) : null;
   const path = pathFor(nav);
+  if (nav.view === "topic" && path === topicPath(nav.topic)) return { type: "topic", topic: nav.topic, path };
   if (!b || path === BASE) return { type: "home", path };
   if (nav.family >= 0 && path === modelPath(b.name, nav.family)) return { type: "model", path, b, family: nav.family };
   return { type: "brand", path, b };
 }
 
+const kwhPrice = () => priceWithVat().toFixed(4).replace(".", ",");
 export function pageText(page, day = buildDay()) {
+  if (page.type === "topic" && page.topic === "cost") return {
+    h1: "Quanto custa carregar um carro elétrico em casa?",
+    title: "Quanto custa carregar um carro elétrico em casa? | Goldenergy",
+    desc: `Quanto custa carregar cada modelo de carro elétrico de 20 % a 80 % em casa, nas horas de vazio do tarifário Carregar em Casa: ${kwhPrice()} €/kWh com IVA.`,
+  };
+  if (page.type === "topic") return {
+    h1: "Quanto tempo demora a carregar um carro elétrico em casa?",
+    title: "Quanto tempo demora a carregar um carro elétrico em casa? | Goldenergy",
+    desc: "Quanto tempo demora a carregar cada modelo de carro elétrico de 20 % a 80 % numa tomada de 3,7 kW ou numa wallbox de 7,4 ou 11 kW, e se cabe numa noite de vazio.",
+  };
   if (page.type === "model") {
     const h = hoursAt(day);
     const n = seoModel(page.b.name, page.family);
@@ -55,6 +70,7 @@ export function crumbs(page) {
     { key: "crumb.mobility", name: "Mobilidade elétrica", href: PARENT_URL, external: true },
     { key: "crumb.guide", name: "Como carregar", href: BASE },
   ];
+  if (page.type === "topic") { out.push({ key: "crumb." + page.topic, name: page.topic === "cost" ? "Quanto custa" : "Quanto tempo demora", href: page.path }); return out; }
   if (page.type !== "home") out.push({ name: seoBrand(page.b.name), href: brandPath(page.b.name) });
   if (page.type === "model") out.push({ name: seoModel(page.b.name, page.family).replace(seoBrand(page.b.name) + " ", ""), href: page.path });
   return out;
@@ -89,8 +105,10 @@ export function pageMetadata(nav, origin = DEFAULT_ORIGIN, day = buildDay()) {
       step: stepsText(page.b, page.family, day).map((text, i) => ({ "@type": "HowToStep", position: i + 1, name: `Passo ${i + 1}`, text, url: canonical + "#passo-" + (i + 1) })),
     });
   }
+  /* Páginas de custo e tempo sem dados da EV Database: existem (as ligações não falham), mas ficam fora do índice e do sitemap */
+  const robots = page.type === "topic" && !hasSpecs() ? "noindex, follow" : null;
   return {
-    ...txt, page, canonical, image, day, lang: "pt-PT", alt: "Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico",
+    ...txt, page, canonical, image, day, robots, lang: "pt-PT", alt: "Ilustração Goldenergy de uma casa junto a uma marca de carregamento elétrico",
     schema: { "@context": "https://schema.org", "@graph": graph },
   };
 }
@@ -106,6 +124,11 @@ export function syncPageMetadata(nav, doc = document) {
   set('meta[name="description"]', m.desc);
   set('meta[property="og:url"]', m.canonical);
   for (const pre of ['meta[property="og:', 'meta[name="twitter:']) { set(pre + 'title"]', m.title); set(pre + 'description"]', m.desc); }
+  let robots = doc.querySelector('meta[name="robots"]');
+  if (m.robots) {
+    if (!robots) { robots = doc.createElement("meta"); robots.setAttribute("name", "robots"); doc.head.appendChild(robots); }
+    robots.setAttribute("content", m.robots);
+  } else if (robots) robots.remove();
   const ld = doc.getElementById("guide-schema");
   if (ld) ld.textContent = JSON.stringify(m.schema);
 }

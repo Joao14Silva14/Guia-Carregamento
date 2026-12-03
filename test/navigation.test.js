@@ -74,7 +74,7 @@ test("outra marca fica na pagina inicial, com ancora propria", () => {
 
 test("todas as paginas publicadas reabrem no ecra certo, com guia e passos validos", () => {
   const routes = allRoutes();
-  assert.equal(routes.length, 1 + BRANDS.length + BRANDS.reduce((n, b) => n + b.families.length, 0));
+  assert.equal(routes.length, 1 + 2 + BRANDS.length + BRANDS.reduce((n, b) => n + b.families.length, 0));
   assert.equal(new Set(routes.map(r => r.path)).size, routes.length, "URLs unicos");
   for (const r of routes) {
     assert.match(r.path, /^\/mobilidade-eletrica\/como-carregar\/([a-z0-9-]+\/){0,2}$/);
@@ -87,4 +87,17 @@ test("todas as paginas publicadas reabrem no ecra certo, com guia e passos valid
     assert.equal(move(r.nav, "step", { step: 100 }).step, g.steps.length - 1);
     for (const k of g.map) assert.ok(g.screens[k]);
   }
+});
+
+test("paginas de custo e tempo: rota, estado e saida para o guia", () => {
+  const cost = navFromPath("/mobilidade-eletrica/como-carregar/quanto-custa/");
+  assert.equal(cost.view, "topic"); assert.equal(cost.topic, "cost");
+  assert.equal(pathFor(cost), "/mobilidade-eletrica/como-carregar/quanto-custa/");
+  assert.equal(pathFor(transition(cost, { type: "topic", topic: "time" })), "/mobilidade-eletrica/como-carregar/quanto-tempo/");
+  assert.equal(transition(cost, { type: "topic", topic: "xx" }), cost);
+  const model = transition(cost, { type: "brand", brand: "BMW", family: 0 });
+  assert.equal(model.view, "schedule"); assert.equal(model.topic, "");
+  assert.equal(pathFor(model), "/mobilidade-eletrica/como-carregar/bmw/" + pathFor(model).split("/").at(-2) + "/");
+  assert.deepEqual(transition(cost, { type: "clear" }), INITIAL);
+  assert.equal(navFromPath("/mobilidade-eletrica/como-carregar/quanto-custa/extra/"), null);
 });
